@@ -29,7 +29,7 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
     // SND
     ok(`${lay} SND: tabs on row ${top + 1}`, await p.evaluate(([l, top]) => { T.go(l, 1, false); return T.lab(top, 0) === 'KITS' && T.lab(top, 1) === 'BASS'; }, [lay, top]));
     ok(`${lay} SND: a tab tap opens that tab`, await p.evaluate(([l, top]) => { T.go(l, 1, false); T.tap(top, 2); return curSndTab() === 2; }, [lay, top]));
-    ok(`${lay} SND: loop track: CHOP on row 6, 16 slice pads on the two bottom rows`, await p.evaluate(l => { T.go(l, 1, false, 7); return /CHOP/.test(T.lab(5, 0)) && T.lab(6, 0) === 'SLICE 1' && T.lab(6, 7) === 'SLICE 8' && T.d(7, 0).tone === 'stepout'; }, lay));
+    ok(`${lay} SND: loop track: CHOP on row 6, 16 slice pads on the two bottom rows`, await p.evaluate(l => { T.go(l, 1, false, 7); return /CHOP/.test(T.lab(5, 0)) && T.lab(6, 0) === 'SLICE 1' && T.lab(6, 7) === 'SLICE 8' && T.lab(7, 0) === 'SLICE 9' && T.lab(7, 7) === 'SLICE 16'; }, lay));
     ok(`${lay} SND edit: DECAY reaches HOLD on the top row on show`, await p.evaluate(([l, top]) => { T.go(l, 1, true); return [...Array(8)].some((_, c) => T.lab(top, c) === 'HOLD'); }, [lay, top]));
     // CLIPS
     ok(`${lay} CLIPS: slot 1 on row 2 (STOP ROW off)`, await p.evaluate(l => { prefs.stopRow = false; T.go(l, 2, false); return clipRow(1) === 0 && /KICK|1/.test(T.lab(1, 0)); }, lay));

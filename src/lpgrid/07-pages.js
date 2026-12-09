@@ -271,7 +271,7 @@ const PAGES = [
           const c = sl.slot;
           if (!loopSlots[c] || (audioRec && audioRec.slot === c)) { loopRecTap(c); return; } // empty: record from the audio input
           tr.loop = tr.loop === c ? -1 : c;
-          if (tr.loop < 0) stopLoop(tr); else { ensureLoopBuf(c); tr.chop = true; } // picked loops come chopped into 8 slices
+          if (tr.loop < 0) stopLoop(tr); else { ensureLoopBuf(c); tr.chop = true; } // picked loops come chopped into 16 slices
           const L = loopSlots[c], name = labelOf(trackButtons[curTrack]);
           say(tr.loop === c ? `${name} plays ${L.name} (${L.bars} bar${L.bars > 1 ? 's' : ''}) · starts on the next bar${playing ? '' : ' after PLAY'}` : `${name} loop off`);
         } else if (isLoopTrack(tr) && (r >= sliceRow0() || isChopPad(r, c))) { // loop: CHOP on/off, or play a slice

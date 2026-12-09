@@ -122,3 +122,6 @@ pages.md: loop tracks show 16 slice pads (2 bottom rows × 8) instead of the pia
 
 ## [2026-12-09] ingest | Dim tracks without clips · GATE / SLICE ONLY switches (v3.50)
 themes.md: new colour *Tracks without clips (1–8)* (`trackEmpty`, follows Dimmed) for track buttons of tracks with no clips. pages.md: loop slice play is two switches, GATE and SLICE ONLY (TO END removed = both off). projects.md: PROJECT_UPGRADES v5 (`sliceMode` → `gate` + `sliceOnly`). testing.md: golden c7599145b89a4654.
+
+## [2026-12-09] ingest | Loops chop into 16 slices by default (v3.51)
+pages.md: `sliceCount` default 16 (was 8), so every slice pad of the two bottom rows plays. testing.md: golden 26a27da74a9cd6ff.

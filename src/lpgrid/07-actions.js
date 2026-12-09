@@ -595,7 +595,7 @@ function startLoop(tr, i, t) {
 // CHOP: 1\u201316 slices (8 by default); hold CHOP + tap a slice pad to set how many
 let chopHeld = null; // CHOP pad being held (to set the slice count)
 const MAX_SLICES = 16, WHITE7 = [0, 2, 4, 5, 7, 9, 11], WHITE_IDX = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
-const sliceCount = tr => tr.slices || 8;
+const sliceCount = tr => tr.slices || 16; // default: every slice pad (2 rows × 8)
 const sliceNote = k => 48 + 12 * Math.floor(k / 7) + WHITE7[k % 7]; // slice k = k-th white key from C3
 const sliceOf = (n, N = 8) => ((Math.floor(n / 12) * 7 + WHITE_IDX[((n % 12) + 12) % 12] - 28) % N + N) % N;
 // Loop tracks: the two bottom rows are slice pads instead of a piano keyboard (SND, CLIPS and KEYS pages):
