@@ -324,6 +324,7 @@ const PAGES = [
         if (!page2 && r >= 6) return clipsKeyDesc(r, c);
         if (!page2 && r === 4) return stopDesc(c);
         if (!page2 && r === 5) return sceneDesc(c);
+        r += clipOff; // the slot on this row (↑ / ↓ beside STOP ALL scroll)
         const d = clipSlotDesc(r, c);
         return c === curTrack && !page2 ? { ...d, hl: true } : d; // the selected track's column: highlight on top
       }
@@ -357,7 +358,13 @@ const PAGES = [
           info.v = liveVoice(curTrack, n, AC.currentTime); info.rec = recordOn(curTrack, n); tr.last = n; return;
         }
         if (r === 4) { stopTrack(c); return; }                // STOP: this track's clip stops (at the next bar while playing)
-        if (r === 5) { if (c === 7) stopAll(); else if (c < CLIP_SLOTS) launchScene(c); return; } // SCENE 1–4 / STOP ALL
+        if (r === 5) { // SCENES on show / ↑ ↓ / STOP ALL
+          if (c === 7) stopAll();
+          else if (c === 5 || c === 6) scrollClips(c === 5 ? -1 : 1);
+          else if (c < CLIP_SLOTS) launchScene(c + clipOff);
+          return;
+        }
+        r += clipOff; // the slot on this row
         const tt = S.tracks[c];
         if (mods.clear) { // CLEAR + tap a clip: delete it
           if (!tt.clips[r]) { say('That slot is already empty'); return; }

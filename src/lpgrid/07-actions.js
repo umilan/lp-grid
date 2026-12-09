@@ -934,9 +934,17 @@ function clipsKeyDesc(r, c) {
   if (n === null) return { tone: 'gap' };
   return { label: noteName(n), tone: r === 6 ? 'dark' : 'keywhite' };
 }
+function scrollClips(d) {
+  const o = Math.max(0, Math.min(MAX_SLOTS - CLIP_SLOTS, clipOff + d));
+  if (o === clipOff) return say(d < 0 ? 'Already at slot 1' : `Slots go up to ${MAX_SLOTS}`);
+  clipOff = o; render(); say(`Clip slots ${o + 1}\u2013${o + CLIP_SLOTS} \u00b7 scenes ${o + 1}\u2013${o + CLIP_SLOTS}`);
+}
 function sceneDesc(c) {
   if (c === 7) return { label: 'STOP\nALL', tone: S.tracks.some(trackPlaying) ? 'light' : 'dim' };
+  if (c === 5) return { label: '\u2191', tone: clipOff > 0 ? 'octkey' : 'gap' };                          // scroll up a slot row
+  if (c === 6) return { label: '\u2193', tone: clipOff < MAX_SLOTS - CLIP_SLOTS ? 'octkey' : 'gap' };  // scroll down
   if (c >= CLIP_SLOTS) return { tone: 'off' };
+  c += clipOff; // the scene of this column (follows the slot rows)
   const used = S.tracks.some(t => t.clips[c]);
   if (S.tracks.some(t => t.queued === c)) return { label: `SCENE ${c + 1}`, tone: 'queued' };
   const on = used && S.tracks.every(t => t.clips[c] ? t.active === c && trackPlaying(t) : !trackPlaying(t));

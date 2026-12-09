@@ -2,7 +2,7 @@
 title: Pages
 summary: The five sections (FX, SND, CLIPS, KEYS, MIX), their second pages and the pages laid over them.
 sources: [src/lpgrid/07-pages.js, src/lpgrid/07-actions.js, src/lpgrid/08-render.js]
-updated: v3.37
+updated: v3.38
 ---
 
 # Pages
@@ -15,7 +15,7 @@ second page (`mainPage2`; the table lists pages in the order they open). In code
 |---|---|---|
 | **FX** | effect settings: 4 sliders of the focused effect, effects listed on the right, X / Y / XY PAD shortcuts on the top row | pick effects: tap = on/off per track, hold = its settings |
 | **SND** | pick sound: tabs on the top row (KITS, BASS, SYNTH, PADS, REAL, HITS, FX, LOOPS), 32 slots per tab (all tabs, KITS included, use the same pad colour), a small keyboard with ALL (loop tracks: CHOP + slices) | edit sound: ATTACK, DECAY (top = HOLD), CUTOFF, HIGH PASS, RESONANCE, GAIN, VOLUME, GLIDE (+ MONO/POLY above) |
-| **CLIPS** | step editor: 2 preview rows, steps (16/32 pads; 2 steps per pad past 32), keyboard; kit tracks: ONE NOTE | clip slots (rows 2–5), scenes 1–4 + STOP ALL, keyboard; optional STOP row |
+| **CLIPS** | step editor: 2 preview rows, steps (16/32 pads; 2 steps per pad past 32), keyboard; kit tracks: ONE NOTE | clip slots (rows 2–5), 4 scenes + ↑ / ↓ + STOP ALL, keyboard; optional STOP row. ↑ / ↓ (columns 6–7 of the scene row) scroll the slot rows and the scenes together through 16 slots (`clipOff`, `MAX_SLOTS`); the step editor's preview rows follow |
 | **KEYS** | piano keyboard (4 octaves); kit / loop tracks: REPEAT row, 12 drum or slice pads, LATCH / FULL VEL, one-octave keyboard | fret layout (fourths) |
 | **MIX** | SOLO on the top pad row (dim yellow, bright when on; exclusive — hold one + tap others for several), faders below it (`mixLvl`), MUTE at the bottom. MUTE / SOLO silence the sequencer only (`bus[i].seq` gate); what you play live — pads, MIDI keys, ARP / REPEAT — always sounds | live level meters per track (−48…0 dB, peak hold); each column is also an invisible volume fader (bottom row = lowest, top = highest; CLEAR + tap clears its volume automation); no MUTE / SOLO here |
 

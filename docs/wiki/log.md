@@ -83,3 +83,6 @@ pages.md: while playing without REC, the step editor keyboard only plays; a sele
 
 ## [2026-12-09] ingest | CLIPS opens on the step editor (v3.37)
 pages.md: mainPage2 includes CLIPS; CLIPS again = clip slots.
+
+## [2026-12-09] ingest | CLIPS: 16 slots with ↑ / ↓ (v3.38)
+pages.md: ↑ / ↓ beside STOP ALL scroll the 4 slot rows and the scene labels through 16 slots; a new clip goes to the first empty slot on show. testing.md: golden d2fe1fe27eaee5a1.

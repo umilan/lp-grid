@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.37';
+const APP_VERSION = 'v3.38';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -1908,6 +1908,8 @@ function frame() {
 requestAnimationFrame(frame);
 
 const CLIP_SLOTS = 4; // CLIPS page: rows 1–4 clip slots, 5 STOP, 6 scenes, 7–8 a keyboard
+const MAX_SLOTS = 16; // clip slots per track; the ↑ / ↓ pads beside STOP ALL scroll the 4 rows (and the scenes) through them
+let clipOff = 0;      // first slot on show
 /* ---------- FX automation in clips ----------
    While recording, effect on/off and effect slider changes on the recording track are stored in its clip
    as { s: step, k: 'on' | 'p', fx, i: slider, v: value } and replayed at that step on every loop. */
@@ -1972,8 +1974,9 @@ function scheduleAuto(ti, a, t) {
 // While recording, a stopped clip doesn't count (as in Ableton: REC with nothing playing = a new clip)
 function ensureClip(tr) {
   if (tr.active >= 0 && tr.clips[tr.active] && !(S.rec && tr.stopped)) return;
-  let slot = tr.clips.slice(0, CLIP_SLOTS).findIndex(x => !x);
-  if (slot < 0) slot = 0;
+  const free = k => k < MAX_SLOTS && !tr.clips[k];
+  let slot = [0, 1, 2, 3].map(k => k + clipOff).find(free); // a slot on show first, then any empty one
+  if (slot === undefined) slot = [...Array(MAX_SLOTS).keys()].find(free) ?? clipOff;
   tr.clips[slot] = { notes: [] };
   tr.active = slot; tr.stopped = false; tr.queued = null;
   if (S.rec) growClip(tr.clips[slot]);
@@ -2837,6 +2840,7 @@ const PAGES = [
         if (!page2 && r >= 6) return clipsKeyDesc(r, c);
         if (!page2 && r === 4) return stopDesc(c);
         if (!page2 && r === 5) return sceneDesc(c);
+        r += clipOff; // the slot on this row (↑ / ↓ beside STOP ALL scroll)
         const d = clipSlotDesc(r, c);
         return c === curTrack && !page2 ? { ...d, hl: true } : d; // the selected track's column: highlight on top
       }
@@ -2870,7 +2874,13 @@ const PAGES = [
           info.v = liveVoice(curTrack, n, AC.currentTime); info.rec = recordOn(curTrack, n); tr.last = n; return;
         }
         if (r === 4) { stopTrack(c); return; }                // STOP: this track's clip stops (at the next bar while playing)
-        if (r === 5) { if (c === 7) stopAll(); else if (c < CLIP_SLOTS) launchScene(c); return; } // SCENE 1–4 / STOP ALL
+        if (r === 5) { // SCENES on show / ↑ ↓ / STOP ALL
+          if (c === 7) stopAll();
+          else if (c === 5 || c === 6) scrollClips(c === 5 ? -1 : 1);
+          else if (c < CLIP_SLOTS) launchScene(c + clipOff);
+          return;
+        }
+        r += clipOff; // the slot on this row
         const tt = S.tracks[c];
         if (mods.clear) { // CLEAR + tap a clip: delete it
           if (!tt.clips[r]) { say('That slot is already empty'); return; }
@@ -4019,9 +4029,17 @@ function clipsKeyDesc(r, c) {
   if (n === null) return { tone: 'gap' };
   return { label: noteName(n), tone: r === 6 ? 'dark' : 'keywhite' };
 }
+function scrollClips(d) {
+  const o = Math.max(0, Math.min(MAX_SLOTS - CLIP_SLOTS, clipOff + d));
+  if (o === clipOff) return say(d < 0 ? 'Already at slot 1' : `Slots go up to ${MAX_SLOTS}`);
+  clipOff = o; render(); say(`Clip slots ${o + 1}\u2013${o + CLIP_SLOTS} \u00b7 scenes ${o + 1}\u2013${o + CLIP_SLOTS}`);
+}
 function sceneDesc(c) {
   if (c === 7) return { label: 'STOP\nALL', tone: S.tracks.some(trackPlaying) ? 'light' : 'dim' };
+  if (c === 5) return { label: '\u2191', tone: clipOff > 0 ? 'octkey' : 'gap' };                          // scroll up a slot row
+  if (c === 6) return { label: '\u2193', tone: clipOff < MAX_SLOTS - CLIP_SLOTS ? 'octkey' : 'gap' };  // scroll down
   if (c >= CLIP_SLOTS) return { tone: 'off' };
+  c += clipOff; // the scene of this column (follows the slot rows)
   const used = S.tracks.some(t => t.clips[c]);
   if (S.tracks.some(t => t.queued === c)) return { label: `SCENE ${c + 1}`, tone: 'queued' };
   const on = used && S.tracks.every(t => t.clips[c] ? t.active === c && trackPlaying(t) : !trackPlaying(t));
@@ -5068,7 +5086,7 @@ function clipPadFor(ti) {
   const tr = S.tracks[ti], slot = tr.active;
   if (slot < 0 || tr.stopped || !tr.clips[slot]) return null;
   // the pad row that shows this slot (CLIPS: wherever clipRow puts it; step edit: the two preview rows)
-  for (let r = LY().topRow; r < (page2 ? 2 : 8); r++) if (clipRow(r) === slot) return pads[r] && pads[r][ti];
+  for (let r = LY().topRow; r < (page2 ? 2 : 8); r++) { const k = clipRow(r); if (k >= 0 && k < CLIP_SLOTS && k + clipOff === slot) return pads[r] && pads[r][ti]; }
   return null;
 }
 // KEYS page: pulse the pads of each note that sounds — the selected track in pink, other tracks in blue

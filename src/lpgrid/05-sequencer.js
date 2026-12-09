@@ -143,6 +143,8 @@ function frame() {
 requestAnimationFrame(frame);
 
 const CLIP_SLOTS = 4; // CLIPS page: rows 1–4 clip slots, 5 STOP, 6 scenes, 7–8 a keyboard
+const MAX_SLOTS = 16; // clip slots per track; the ↑ / ↓ pads beside STOP ALL scroll the 4 rows (and the scenes) through them
+let clipOff = 0;      // first slot on show
 /* ---------- FX automation in clips ----------
    While recording, effect on/off and effect slider changes on the recording track are stored in its clip
    as { s: step, k: 'on' | 'p', fx, i: slider, v: value } and replayed at that step on every loop. */
@@ -207,8 +209,9 @@ function scheduleAuto(ti, a, t) {
 // While recording, a stopped clip doesn't count (as in Ableton: REC with nothing playing = a new clip)
 function ensureClip(tr) {
   if (tr.active >= 0 && tr.clips[tr.active] && !(S.rec && tr.stopped)) return;
-  let slot = tr.clips.slice(0, CLIP_SLOTS).findIndex(x => !x);
-  if (slot < 0) slot = 0;
+  const free = k => k < MAX_SLOTS && !tr.clips[k];
+  let slot = [0, 1, 2, 3].map(k => k + clipOff).find(free); // a slot on show first, then any empty one
+  if (slot === undefined) slot = [...Array(MAX_SLOTS).keys()].find(free) ?? clipOff;
   tr.clips[slot] = { notes: [] };
   tr.active = slot; tr.stopped = false; tr.queued = null;
   if (S.rec) growClip(tr.clips[slot]);

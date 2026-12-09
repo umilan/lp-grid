@@ -731,7 +731,7 @@ function clipPadFor(ti) {
   const tr = S.tracks[ti], slot = tr.active;
   if (slot < 0 || tr.stopped || !tr.clips[slot]) return null;
   // the pad row that shows this slot (CLIPS: wherever clipRow puts it; step edit: the two preview rows)
-  for (let r = LY().topRow; r < (page2 ? 2 : 8); r++) if (clipRow(r) === slot) return pads[r] && pads[r][ti];
+  for (let r = LY().topRow; r < (page2 ? 2 : 8); r++) { const k = clipRow(r); if (k >= 0 && k < CLIP_SLOTS && k + clipOff === slot) return pads[r] && pads[r][ti]; }
   return null;
 }
 // KEYS page: pulse the pads of each note that sounds — the selected track in pink, other tracks in blue
