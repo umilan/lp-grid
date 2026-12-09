@@ -345,9 +345,10 @@ const PAGES = [
       if (oneNotePad(tr, L, r, c)) return { label: tr.seqOne ? 'ONE NOTE\nON' : 'ONE\nNOTE', tone: 'octkey' }; // black, like the OCT keys
       const n = pianoNote(r - L.kbStart, c, L.pairs, L.base); // one-octave keyboard at the bottom
       if (n === null) return { tone: 'gap' };
-      if (oneNoteOn(tr)) return { label: noteName(n), tone: sameNote(tr, n) ? 'sel' : ((r - L.kbStart) % 2 === 0 ? 'dark' : 'keywhite') }; // the note being shown
+      const base = (r - L.kbStart) % 2 === 0 ? 'dark' : 'keywhite';
+      if (oneNoteOn(tr)) return { label: noteName(n), tone: sameNote(tr, n) ? blinkTone('sel') : base }; // the note being shown blinks
       const inStep = cl && tr.sel >= 0 && cl.notes.some(x => x.s === tr.sel && x.n === n);
-      return { label: noteName(n), tone: inStep ? 'sel' : ((r - L.kbStart) % 2 === 0 ? 'dark' : 'keywhite') };
+      return { label: noteName(n), tone: inStep ? 'sel' : n === tr.last ? blinkTone(base) : base }; // the note a step tap writes blinks (like other active items)
     },
     down(r, c, tr, info, id, d) {
       if (!page2 || r < 2) {

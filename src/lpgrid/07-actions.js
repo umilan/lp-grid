@@ -891,13 +891,13 @@ function xyDesc(r, c) {
 // blink phase for anything that is both selected and has a state of its own (edited effect, selected step,
 // edited clip, picked note): it alternates between white and its state colour
 let selBlink = false;
-// indicator blinking runs at twice the tempo: two flashes per beat (on for a 1/16, off for a 1/16)
+// indicator blinking runs at four times the tempo: four flashes per beat (on for a 1/32, off for a 1/32)
 function blinkLoop() {
   selBlink = !selBlink;
   document.documentElement.classList.toggle('blinkon', selBlink); // queued clips and clips waiting to record blink on the same clock
   if (!(xyPad || onOverlay())) renderPads();
   blinkKeys();
-  setTimeout(blinkLoop, 60000 / S.bpm / 4);
+  setTimeout(blinkLoop, 60000 / S.bpm / 8);
 }
 setTimeout(blinkLoop, 0); // starts once the page has loaded
 /* ---------- CLIPS bottom rows, as in Ableton's session view ----------

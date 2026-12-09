@@ -89,3 +89,6 @@ pages.md: ↑ / ↓ beside STOP ALL scroll the 4 slot rows and the scene labels 
 
 ## [2026-12-09] ingest | Step editor: keys remove while playing (v3.39)
 pages.md: while playing without REC, a key removes its note from the selected step (never adds). testing.md: golden 8f050efc86ce37de.
+
+## [2026-12-09] ingest | Current step note blinks; blinking 2x faster (v3.40)
+pages.md: the step editor keyboard blinks the current note; blinkLoop runs at bpm × 8 flips per minute (was × 4).
