@@ -803,6 +803,7 @@ function meterDesc(r, c) {
 function ktDetected(r, c) {
   if (!ktNotes.size || onOverlay() || xyPad) return false;
   const tr = S.tracks[curTrack];
+  if (isLoopTrack(tr)) return false; // loops: slice pads, no keyboard
   let n = null, oneOct = false;
   if (activeMode === 3) { if (kitKeys()) { if (r < 6) return false; oneOct = true; } n = keysNote(r, c); }
   else if (activeMode === 2 && !page2) { if (r < 6) return false; n = clipsKeyNote(r, c); oneOct = true; }

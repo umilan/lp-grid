@@ -176,7 +176,7 @@ const PAGES = [
     name: 'SND',
     // tabs on the top row on show; CHOP / slices one row higher where the top row is hidden (all 8 stay visible);
     // a loop track's slot rows end a row earlier there (the slices need the room)
-    geo: () => { const t = LY().topRow; return { tabRow: t, faderTop: t, sliceRow: 6 - t, lastSlotRow: tr => isLoopTrack(tr) ? 5 - t : 5 }; },
+    geo: () => { const t = LY().topRow; return { tabRow: t, faderTop: t, sliceRow: 6, lastSlotRow: tr => isLoopTrack(tr) ? 4 : 5 }; },
     desc(r, c, tr) {
       if (!page2) {
         const sl = sndSlot(r, c);
@@ -197,9 +197,9 @@ const PAGES = [
           if (!L) return { label: 'REC /\nDROP WAV', tone: 'empty' }; // tap = record from the audio input · or drag an audio file onto it
           return { label: `${L.name.slice(0, 10)}\n${L.bars} BAR`, tone: tr.loop === c ? 'sel' : 'white' };
         }
-        if (isLoopTrack(tr)) { // a loop: CHOP switch + up to 12 slice pads instead of the keyboard
-          if (r < sliceRow0()) return { tone: 'off' };
+        if (isLoopTrack(tr)) { // a loop: CHOP switch + up to 16 slice pads (the two bottom rows) instead of the keyboard
           if (isChopPad(r, c)) return { label: `CHOP\n${sliceCount(tr)}`, tone: tr.chop ? 'sel' : 'alldim' };
+          if (r < sliceRow0()) return { tone: 'off' };
           const k = slicePad(r, c);
           if (k === null) return { tone: 'off' };
           if (k >= sliceCount(tr)) return { label: '', tone: 'stepout' }; // past the last slice: hold CHOP + tap to add slices up to here
@@ -274,7 +274,7 @@ const PAGES = [
           if (tr.loop < 0) stopLoop(tr); else { ensureLoopBuf(c); tr.chop = true; } // picked loops come chopped into 8 slices
           const L = loopSlots[c], name = labelOf(trackButtons[curTrack]);
           say(tr.loop === c ? `${name} plays ${L.name} (${L.bars} bar${L.bars > 1 ? 's' : ''}) · starts on the next bar${playing ? '' : ' after PLAY'}` : `${name} loop off`);
-        } else if (isLoopTrack(tr) && r >= sliceRow0()) { // loop: CHOP on/off, or play a slice
+        } else if (isLoopTrack(tr) && (r >= sliceRow0() || isChopPad(r, c))) { // loop: CHOP on/off, or play a slice
           if (isChopPad(r, c)) { // tap = CHOP on/off · hold + tap a slice pad = that many slices
             chopHeld = { used: false };
             const me = chopHeld;
@@ -338,7 +338,7 @@ const PAGES = [
         r = clipRow(r);
         if (r < 0) return { tone: 'off' };
         // column = track (lines up with 1–8): rows 1–4 clip slots, 5 STOP per track, 6 scenes, 7–8 a keyboard
-        if (!page2 && r >= 6) return clipsKeyDesc(r, c);
+        if (!page2 && r >= 6) return isLoopTrack(tr) ? sliceKeyDesc(tr, r, c) : clipsKeyDesc(r, c); // loops: slice pads
         if (!page2 && r === 4) return stopDesc(c);
         if (!page2 && r === 5) return sceneDesc(c);
         r += clipOff; // the slot on this row (↑ / ↓ beside STOP ALL scroll)
@@ -373,7 +373,8 @@ const PAGES = [
         r = clipRow(r);
         if (r < 0) return;
         if (r >= 6) { // keyboard: plays (and records into) the selected track
-          const n = clipsKeyNote(r, c); if (n === null) return;
+          const n = isLoopTrack(tr) ? sliceKeyNote(tr, r, c) : clipsKeyNote(r, c); if (n === null) return;
+          if (isLoopTrack(tr) && !tr.chop) { commit(); tr.chop = true; } // a slice pad switches the loop to CHOP
           info.v = liveVoice(curTrack, n, AC.currentTime); info.rec = recordOn(curTrack, n); tr.last = n; return;
         }
         if (r === 4) { stopTrack(c); return; }                // STOP: this track's clip stops (at the next bar while playing)
@@ -506,6 +507,7 @@ const PAGES = [
           return { label: m.label, tone: (tr.sliceMode || 'slice') === m.id ? 'sel' : 'white' };
         }
         if (r === 3 && c === K.side) return { label: 'FULL\nVEL', tone: tr.fullVel ? 'sel' : 'white' };
+        if (r >= 6 && isLoopTrack(tr)) return sliceKeyDesc(tr, r, c); // loop: slice pads instead of the keyboard
         const n = kitKeysNote(r, c);
         if (n === null) return { tone: r >= 2 && r <= 4 && c >= K.d0 && c < K.d0 + 4 ? 'stepout' : 'off' }; // a slice pad past the last slice
         if (r >= 6) return { label: noteName(n), tone: r === 6 ? 'dark' : 'keywhite' };
@@ -531,7 +533,7 @@ const PAGES = [
         if (r === 4 && c === K.side) { setLatch(tr, !tr.latch); say(`LATCH ${tr.latch ? 'on' : 'off'}`); return; }
         if (r === 3 && c === K.side) { tr.fullVel = !tr.fullVel; say(`FULL VELOCITY ${tr.fullVel ? 'on \u00b7 every hit at full level' : 'off \u00b7 pads follow how hard you hit'}`); return; }
         if (kitKeysNote(r, c) === null) return;
-        if (isLoopTrack(tr) && r <= 4 && !tr.chop) { commit(); tr.chop = true; } // a slice pad switches the loop to CHOP
+        if (isLoopTrack(tr) && !tr.chop) { commit(); tr.chop = true; } // a slice pad switches the loop to CHOP
       }
       const n = keysNote(r, c);
       info.v = liveVoice(curTrack, n, AC.currentTime);

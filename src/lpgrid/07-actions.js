@@ -45,8 +45,8 @@ function octKey(r, c) {
   if (!PAGES[3].geo().octKeys || r !== 6 || (c !== 0 && c !== 7) || onOverlay() || xyPad) return 0;
   const tr = S.tracks[curTrack];
   let kb = false;
-  if (activeMode === 3) kb = !page2;                                   // KEYS (piano or the kit layout)
-  else if (activeMode === 2 && !page2) kb = true;                      // CLIPS keyboard
+  if (activeMode === 3) kb = !page2 && !isLoopTrack(tr);             // KEYS (piano or the kit layout; loops: slice pads)
+  else if (activeMode === 2 && !page2) kb = !isLoopTrack(tr);          // CLIPS keyboard (loops: slice pads)
   else if (activeMode === 2 && page2) kb = !isLoopTrack(tr) && stepLayout(tr.clips[tr.active]).kbStart === 6; // step editor
   else if (activeMode === 1 && !page2) kb = !isLoopTrack(tr);          // SND keyboard
   return kb ? (c === 0 ? -1 : 1) : 0;
@@ -139,6 +139,7 @@ const kitBase = () => 12 * (S.oct + 2);
 const KIT = () => PAGES[3].geo().kit; // drum rows 3\u20135, keyboard 7\u20138 (see the KEYS page's geo)
 function kitKeysNote(r, c) {
   const K = KIT();
+  if (r >= 6 && isLoopTrack(S.tracks[curTrack])) return sliceKeyNote(S.tracks[curTrack], r, c); // loop: slice pads
   if (r === 6) return c in BLACK ? kitBase() + BLACK[c] : null;
   if (r === 7) return kitBase() + WHITE[c];
   if (r >= 2 && r <= 4 && c >= K.d0 && c < K.d0 + 4) return drumPadNote((4 - r) * 4 + c - K.d0);
@@ -589,18 +590,24 @@ function startLoop(tr, i, t) {
   flashTrack(i, t, !seqVoice);
 }
 // CHOP: the loop cut into 8 equal slices. White keys from C3 play slices 1–8 (C4 = 8, D4 wraps to 1)
-// CHOP: 1\u201312 slices (8 by default); hold CHOP + tap a slice pad to set how many
+// CHOP: 1\u201316 slices (8 by default); hold CHOP + tap a slice pad to set how many
 let chopHeld = null; // CHOP pad being held (to set the slice count)
-const MAX_SLICES = 12, WHITE7 = [0, 2, 4, 5, 7, 9, 11], WHITE_IDX = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+const MAX_SLICES = 16, WHITE7 = [0, 2, 4, 5, 7, 9, 11], WHITE_IDX = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
 const sliceCount = tr => tr.slices || 8;
 const sliceNote = k => 48 + 12 * Math.floor(k / 7) + WHITE7[k % 7]; // slice k = k-th white key from C3
 const sliceOf = (n, N = 8) => ((Math.floor(n / 12) * 7 + WHITE_IDX[((n % 12) + 12) % 12] - 28) % N + N) % N;
-// SND page: the 8 slice pads sit in a 2×4 block on the right of the bottom two rows
-// LP MINI: one row higher (rows 6\u20137), so all 8 stay visible with VIEW \u2191 on or off
-const sliceRow0 = () => PAGES[1].geo().sliceRow;
-const isChopPad = (r, c) => r === sliceRow0() && c === 0;
-// 2 rows \u00d7 6 pads, right of CHOP, 6 per row in reading order (slices 1\u20136, 7\u201312)
-const slicePad = (r, c) => { const c0 = 2, r0 = sliceRow0(); return r >= r0 && r < r0 + 2 && c >= c0 && c < c0 + 6 ? (r - r0) * 6 + c - c0 : null; };
+// Loop tracks: the two bottom rows are slice pads instead of a piano keyboard (SND, CLIPS and KEYS pages):
+// 8 per row in reading order (slices 1\u20138, 9\u201316). SND: CHOP sits above them (row 6, first column).
+const sliceRow0 = () => 6;
+const isChopPad = (r, c) => r === 5 && c === 0;
+const slicePad = (r, c) => r >= 6 && r <= 7 && c >= 0 && c < 8 ? (r - 6) * 8 + c : null;
+const sliceKeyNote = (tr, r, c) => { const k = slicePad(r, c); return k !== null && k < sliceCount(tr) ? sliceNote(k) : null; };
+function sliceKeyDesc(tr, r, c) {
+  const k = slicePad(r, c);
+  if (k === null) return { tone: 'off' };
+  if (k >= sliceCount(tr)) return { label: '', tone: 'stepout' }; // past the last slice (SND: hold CHOP + tap to chop into more)
+  return { label: `SLICE\n${k + 1}`, tone: tr.chop ? 'white' : 'dim' };
+}
 function startSlice(tr, i, t, k) {
   const L = loopSlots[tr.loop];
   if (!L.buf) { ensureLoopBuf(tr.loop); return null; }
@@ -1104,7 +1111,7 @@ function padsForNote(n) {
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
     let m = null;
     if (activeMode === 3) m = keysNote(r, c);
-    else if (activeMode === 2 && !page2 && r >= 6) m = clipsKeyNote(r, c);
+    else if (activeMode === 2 && !page2 && r >= 6) m = isLoopTrack(S.tracks[curTrack]) ? sliceKeyNote(S.tracks[curTrack], r, c) : clipsKeyNote(r, c);
     else if (activeMode === 2 && page2 && !(S.tracks[curTrack].loop >= 0 && loopSlots[S.tracks[curTrack].loop])) {
       const L = stepLayout(S.tracks[curTrack].clips[S.tracks[curTrack].active]);
       if (r >= L.kbStart) m = pianoNote(r - L.kbStart, c, L.pairs, L.base);

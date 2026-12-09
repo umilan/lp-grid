@@ -116,3 +116,6 @@ pages.md: holding a SOLO pad alone (≥ 0.5 s) mutes every other track (again = 
 
 ## [2026-12-09] ingest | Hold several SOLOs (v3.48)
 pages.md: SOLO presses form one gesture; all held ≥ 0.5 s = mute all but the held tracks; any quick tap in it = solo those tracks.
+
+## [2026-12-09] ingest | Loop slice pads on the bottom rows (v3.49)
+pages.md: loop tracks show 16 slice pads (2 bottom rows × 8) instead of the piano keyboard on SND, CLIPS and KEYS; CHOP moves to row 6 on SND; up to 16 slices. testing.md: golden b35692d878500317.
