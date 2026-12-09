@@ -2,7 +2,7 @@
 title: Pages
 summary: The five sections (FX, SND, CLIPS, KEYS, MIX), their second pages and the pages laid over them.
 sources: [src/lpgrid/07-pages.js, src/lpgrid/07-actions.js, src/lpgrid/08-render.js]
-updated: v3.38
+updated: v3.39
 ---
 
 # Pages
@@ -27,5 +27,5 @@ In order (first match wins, `OVERLAY_PAGES`): **MIDI** (opens on ARP & LATCH per
 ## Notes on the pages
 - Detected notes (keytones) blink on every on-screen keyboard: the KEYS piano (exact note), and the one-octave keyboards — SND, CLIPS, the step editor with one octave, kit / loop keyboard rows — by note name in any octave (`ktDetected`). FX and MIX never show them.
 - Played notes flash (own track pink, other tracks blue) on KEYS and the step editor's keyboard.
-- Step editor keyboard: with a step selected and the transport stopped, a key adds / removes its note on that step; while playing it only plays (it records only with REC on).
+- Step editor keyboard: with a step selected, a key adds / removes its note on that step. While playing without REC a key never adds (free play isn't stored) but still removes a note the step has; with REC on the keys record live.
 - LP Mini differences come from [Layouts](layouts.md) (`geo()`), not from the pages' own code.

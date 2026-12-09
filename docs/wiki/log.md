@@ -86,3 +86,6 @@ pages.md: mainPage2 includes CLIPS; CLIPS again = clip slots.
 
 ## [2026-12-09] ingest | CLIPS: 16 slots with ↑ / ↓ (v3.38)
 pages.md: ↑ / ↓ beside STOP ALL scroll the 4 slot rows and the scene labels through 16 slots; a new clip goes to the first empty slot on show. testing.md: golden d2fe1fe27eaee5a1.
+
+## [2026-12-09] ingest | Step editor: keys remove while playing (v3.39)
+pages.md: while playing without REC, a key removes its note from the selected step (never adds). testing.md: golden 8f050efc86ce37de.

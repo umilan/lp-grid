@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.38';
+const APP_VERSION = 'v3.39';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -2975,12 +2975,14 @@ const PAGES = [
         info.v = liveVoice(curTrack, n, AC.currentTime);
         tr.last = n;
         if (S.rec && (playing || S.recArm)) info.rec = recordOn(curTrack, n); // recording: the keys record live (even with a step selected)
-        else if (tr.sel >= 0 && !playing) { // a selected step takes the key's note (while playing without REC the keys only play)
+        else if (tr.sel >= 0) { // a selected step: a key adds / removes its note (while playing without REC it only removes: free play isn't stored)
+          const cl0 = tr.clips[tr.active], has = !!cl0 && cl0.notes.some(x => x.s === tr.sel && x.n === n);
+          if (playing && !has) return;
           commit();
           ensureClip(tr);
           const cl = tr.clips[tr.active];
           const i = cl.notes.findIndex(x => x.s === tr.sel && x.n === n);
-          if (i >= 0) cl.notes.splice(i, 1); else cl.notes.push({ s: tr.sel, n, len: 1 });
+          if (i >= 0) { cl.notes.splice(i, 1); say(`${noteName(n)} removed from step ${tr.sel + 1}`); } else cl.notes.push({ s: tr.sel, n, len: 1 });
         }
       }
       return;
