@@ -72,11 +72,11 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
     undo(); undo(); // (the volume change, then the link)
     return rainbow && linked && low === 0 && prefs.midiMap.length === 0;
   }));
-  ok('TRACK PAGES: keyboard 1\u20138 cycle the pages like the track buttons', await (async () => {
+  ok('TRACK PAGES: keyboard 1\u20138 climb the right column (KEYS, CLIPS, SND, FX) like the track buttons', await (async () => {
     await p.evaluate(() => { prefs.trackPages = true; closeOverlays(true); activeMode = 2; page2 = false; render(); });
-    const seen = []; for (let k = 0; k < 3; k++) { await p.keyboard.press('Digit3'); seen.push(await p.evaluate(() => curTrack + MODES[activeMode])); }
+    const seen = []; for (let k = 0; k < 5; k++) { await p.keyboard.press('Digit3'); seen.push(await p.evaluate(() => curTrack + MODES[activeMode])); }
     await p.evaluate(() => { prefs.trackPages = false; });
-    return seen.join() === '2KEYS,2SND,2FX'; })());
+    return seen.join() === '2KEYS,2CLIPS,2SND,2FX,2KEYS'; })());
   ok('theme editor lists every colour', await p.evaluate(() => { ioOpen(true); edOpen(true); edRender(); const n = document.querySelectorAll('#ioEdList .edrow').length; edOpen(false); ioOpen(false); return n === TOKENS.length; }));
   ok('theme export is valid JSON', await p.evaluate(() => { try { return !!JSON.parse(themeText()).tokens.idle; } catch (e) { return false; } }));
   ok('old project data is upgraded (volume scale, time sliders)', await p.evaluate(() => { const fx = FX.findIndex(f => f.n === 'CHORUS'); const old = JSON.parse(JSON.stringify(projectState())); old.v = 2; old.tracks[0].fxP[fx] = [4, 2, 3]; applyProject(old); return S.tracks[0].fxP[fx][1] === 5; }));
