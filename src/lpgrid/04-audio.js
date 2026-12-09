@@ -11,6 +11,8 @@ const UI = {
 const recTrack = () => curTrack; // the track REC records into: the selected one
 let AC = null, master, masterOut, clickOut, NOISE; // masterOut = what you hear (resampling taps it) · the click skips it
 const bus = [];
+let seqVoice = false; // true while the sequencer starts a note (it goes through the track's MUTE / SOLO gate)
+const busIn = ti => seqVoice ? bus[ti].seq : bus[ti].input;
 function audio() {
   if (!AC) {
     AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -26,10 +28,11 @@ function audio() {
     const d = NOISE.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     S.tracks.forEach((t, i) => {
-      const input = AC.createGain(), output = AC.createGain();
+      const input = AC.createGain(), output = AC.createGain(), seq = AC.createGain();
+      seq.connect(input); // the sequencer's notes come in here: MUTE / SOLO close it, live playing skips it
       output.connect(master);
       const meter = AC.createAnalyser(); meter.fftSize = 512; output.connect(meter); // MIX page 2: the track's level (after its fader)
-      bus[i] = { input, output, chain: [], meter };
+      bus[i] = { input, output, seq, chain: [], meter };
       buildFx(i);
     });
     applyMix();
@@ -187,7 +190,7 @@ function voiceSynth(ti, note, t, vel = 1) {
       return { stop(t2) { if (src && lt._loopSrc === src) { try { src.stop(Math.max(t2, t)); } catch (e) {} lt._loopSrc = null; } } };
     }
     startLoop(lt, ti, t); return SILENT; } // any note launches the loop from its start
-  UI.played(ti, note, t); // (the screen flashes the track and the note)
+  UI.played(ti, note, t, !seqVoice); // (the screen flashes the track and the note)
   const tr = S.tracks[ti], snd = soundFor(tr, note), P = PRESETS[snd.preset], L = snd.L, c = AC;
   const a = MAP.a(L[0]), d = MAP.d(L[1]), r = MAP.r(L[3]), decI = sndVal(L, 8), gainK = MAP.gain(sndVal(L, 9));
   const cut = MAP.cut(L[4]), q = MAP.res(L[5]), pu = MAP.punch(L[6]), vol = MAP.vol(L[7]) * .55 * velGain(vel);
@@ -214,7 +217,7 @@ function voiceSynth(ti, note, t, vel = 1) {
   const hpF = MAP.hp(sndVal(L, 10));
   if (hpF) { const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = hpF; hp.Q.value = .7; filt.connect(hp).connect(amp); }
   else filt.connect(amp);
-  amp.connect(bus[ti].input);
+  amp.connect(busIn(ti));
   const srcs = [];
   const smp = smpFor(snd.preset);
   if (smp) { // your sample instead of the oscillators: pitched from C3 (drum slots: half-speed steps like their synth)
@@ -420,7 +423,9 @@ function applyMix() {
   const anySolo = S.tracks.some(t => t.solo);
   S.tracks.forEach((t, i) => {
     const on = anySolo ? t.solo : !t.mute; // when anything is soloed, soloed tracks play even if muted
-    bus[i].output.gain.setTargetAtTime(on ? VOL[t.vol] : 0, AC.currentTime, .01);
+    // MUTE / SOLO silence what the sequencer plays; what you play live (pads, MIDI keys) still sounds
+    bus[i].seq.gain.setTargetAtTime(on ? 1 : 0, AC.currentTime, .01);
+    bus[i].output.gain.setTargetAtTime(VOL[t.vol], AC.currentTime, .01);
   });
 }
 function buildFx(i) {

@@ -68,3 +68,6 @@ pages.md, settings.md, projects.md: MIDI page device rows are M1–M4; Settings 
 
 ## [2026-12-09] ingest | MIX: SOLO on top, yellow (v3.32)
 pages.md: SOLO row on top (dim yellow, bright yellow on), faders below, MUTE at the bottom; SHARED_ROLES and CSS defaults changed; a prefs step turns unchanged blue SOLO colours in custom themes yellow. testing.md: new golden fingerprint 03a3af1f05c2ab14.
+
+## [2026-12-09] ingest | Live playing through MUTE / SOLO (v3.33)
+pages.md: MUTE and SOLO gate only sequenced notes (bus[i].seq, seqVoice in the sequencer); live notes from pads and MIDI keys always sound and flash.

@@ -572,7 +572,7 @@ function startLoop(tr, i, t) {
   const src = AC.createBufferSource(), region = L.buf.duration * frac * ratio;
   src.buffer = buf;
   src.playbackRate.value = region / (span * stepDur()); // fit the region to its steps at this tempo
-  src.connect(bus[i].input);
+  src.connect(busIn(i));
   const off = L.buf.duration * start * ratio;
   if (playing) { // from the sequencer: keep looping the region in time until the next launch step or stop
     src.loop = true; src.loopStart = off; src.loopEnd = off + region;
@@ -580,7 +580,7 @@ function startLoop(tr, i, t) {
   } else src.start(t, off, region); // played from the keys while stopped: one pass
 
   tr._loopSrc = src;
-  flashTrack(i, t);
+  flashTrack(i, t, !seqVoice);
 }
 // CHOP: the loop cut into 8 equal slices. White keys from C3 play slices 1–8 (C4 = 8, D4 wraps to 1)
 // CHOP: 1\u201312 slices (8 by default); hold CHOP + tap a slice pad to set how many
@@ -604,7 +604,7 @@ function startSlice(tr, i, t, k) {
   const src = AC.createBufferSource();
   src.buffer = buf;
   src.playbackRate.value = region / (steps * stepDur()); // stays in time with the tempo
-  src.connect(bus[i].input);
+  src.connect(busIn(i));
   // slice play modes (KEYS page, loop tracks): SLICE ONLY = the whole slice once, to its end (default) \u00b7
   // GATE = from this slice on through the loop, only while held \u00b7 TO END = from this slice to the end of the loop
   const mode = tr.sliceMode || 'slice';
@@ -612,7 +612,7 @@ function startSlice(tr, i, t, k) {
   else if (mode === 'slice') src.start(t, region * k, region);
   else src.start(t, region * k);
   tr._loopSrc = src;
-  flashTrack(i, t);
+  flashTrack(i, t, !seqVoice);
   flashNote(i, sliceNote(k), t);
   return src;
 }

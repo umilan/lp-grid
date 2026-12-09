@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.32';
+const APP_VERSION = 'v3.33';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -1326,6 +1326,8 @@ const UI = {
 const recTrack = () => curTrack; // the track REC records into: the selected one
 let AC = null, master, masterOut, clickOut, NOISE; // masterOut = what you hear (resampling taps it) · the click skips it
 const bus = [];
+let seqVoice = false; // true while the sequencer starts a note (it goes through the track's MUTE / SOLO gate)
+const busIn = ti => seqVoice ? bus[ti].seq : bus[ti].input;
 function audio() {
   if (!AC) {
     AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -1341,10 +1343,11 @@ function audio() {
     const d = NOISE.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     S.tracks.forEach((t, i) => {
-      const input = AC.createGain(), output = AC.createGain();
+      const input = AC.createGain(), output = AC.createGain(), seq = AC.createGain();
+      seq.connect(input); // the sequencer's notes come in here: MUTE / SOLO close it, live playing skips it
       output.connect(master);
       const meter = AC.createAnalyser(); meter.fftSize = 512; output.connect(meter); // MIX page 2: the track's level (after its fader)
-      bus[i] = { input, output, chain: [], meter };
+      bus[i] = { input, output, seq, chain: [], meter };
       buildFx(i);
     });
     applyMix();
@@ -1502,7 +1505,7 @@ function voiceSynth(ti, note, t, vel = 1) {
       return { stop(t2) { if (src && lt._loopSrc === src) { try { src.stop(Math.max(t2, t)); } catch (e) {} lt._loopSrc = null; } } };
     }
     startLoop(lt, ti, t); return SILENT; } // any note launches the loop from its start
-  UI.played(ti, note, t); // (the screen flashes the track and the note)
+  UI.played(ti, note, t, !seqVoice); // (the screen flashes the track and the note)
   const tr = S.tracks[ti], snd = soundFor(tr, note), P = PRESETS[snd.preset], L = snd.L, c = AC;
   const a = MAP.a(L[0]), d = MAP.d(L[1]), r = MAP.r(L[3]), decI = sndVal(L, 8), gainK = MAP.gain(sndVal(L, 9));
   const cut = MAP.cut(L[4]), q = MAP.res(L[5]), pu = MAP.punch(L[6]), vol = MAP.vol(L[7]) * .55 * velGain(vel);
@@ -1529,7 +1532,7 @@ function voiceSynth(ti, note, t, vel = 1) {
   const hpF = MAP.hp(sndVal(L, 10));
   if (hpF) { const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = hpF; hp.Q.value = .7; filt.connect(hp).connect(amp); }
   else filt.connect(amp);
-  amp.connect(bus[ti].input);
+  amp.connect(busIn(ti));
   const srcs = [];
   const smp = smpFor(snd.preset);
   if (smp) { // your sample instead of the oscillators: pitched from C3 (drum slots: half-speed steps like their synth)
@@ -1735,7 +1738,9 @@ function applyMix() {
   const anySolo = S.tracks.some(t => t.solo);
   S.tracks.forEach((t, i) => {
     const on = anySolo ? t.solo : !t.mute; // when anything is soloed, soloed tracks play even if muted
-    bus[i].output.gain.setTargetAtTime(on ? VOL[t.vol] : 0, AC.currentTime, .01);
+    // MUTE / SOLO silence what the sequencer plays; what you play live (pads, MIDI keys) still sounds
+    bus[i].seq.gain.setTargetAtTime(on ? 1 : 0, AC.currentTime, .01);
+    bus[i].output.gain.setTargetAtTime(VOL[t.vol], AC.currentTime, .01);
   });
 }
 function buildFx(i) {
@@ -1851,7 +1856,7 @@ function playStep(st, t) {
     if (!tr.clipMute) cl.notes.forEach(n => { // CLIPS muted on the MIDI page: clip notes are silent
       if (n.s !== ps) return;
       if (n.skip === st) { delete n.skip; return; }
-      voice(i, n.n, ts, n.v || 1).stop(ts + n.len * stepDur() - .005);
+      seqVoice = true; try { voice(i, n.n, ts, n.v || 1).stop(ts + n.len * stepDur() - .005); } finally { seqVoice = false; }
     });
     (cl.auto || []).forEach(a => { if (a.s === ps && !SOUND_AUTO.has(a.k)) scheduleAuto(i, a, ts + (a.f || 0) * stepDur()); }); // at its exact moment
   });
@@ -3646,7 +3651,7 @@ function startLoop(tr, i, t) {
   const src = AC.createBufferSource(), region = L.buf.duration * frac * ratio;
   src.buffer = buf;
   src.playbackRate.value = region / (span * stepDur()); // fit the region to its steps at this tempo
-  src.connect(bus[i].input);
+  src.connect(busIn(i));
   const off = L.buf.duration * start * ratio;
   if (playing) { // from the sequencer: keep looping the region in time until the next launch step or stop
     src.loop = true; src.loopStart = off; src.loopEnd = off + region;
@@ -3654,7 +3659,7 @@ function startLoop(tr, i, t) {
   } else src.start(t, off, region); // played from the keys while stopped: one pass
 
   tr._loopSrc = src;
-  flashTrack(i, t);
+  flashTrack(i, t, !seqVoice);
 }
 // CHOP: the loop cut into 8 equal slices. White keys from C3 play slices 1–8 (C4 = 8, D4 wraps to 1)
 // CHOP: 1\u201312 slices (8 by default); hold CHOP + tap a slice pad to set how many
@@ -3678,7 +3683,7 @@ function startSlice(tr, i, t, k) {
   const src = AC.createBufferSource();
   src.buffer = buf;
   src.playbackRate.value = region / (steps * stepDur()); // stays in time with the tempo
-  src.connect(bus[i].input);
+  src.connect(busIn(i));
   // slice play modes (KEYS page, loop tracks): SLICE ONLY = the whole slice once, to its end (default) \u00b7
   // GATE = from this slice on through the loop, only while held \u00b7 TO END = from this slice to the end of the loop
   const mode = tr.sliceMode || 'slice';
@@ -3686,7 +3691,7 @@ function startSlice(tr, i, t, k) {
   else if (mode === 'slice') src.start(t, region * k, region);
   else src.start(t, region * k);
   tr._loopSrc = src;
-  flashTrack(i, t);
+  flashTrack(i, t, !seqVoice);
   flashNote(i, sliceNote(k), t);
   return src;
 }
@@ -5031,10 +5036,10 @@ addEventListener('pagehide', () => { if (lpOut) try { lpByHw.forEach((el, id) =>
 
 /* ---------- the screen's side of the engine's UI hooks (see UI in 04-audio.js) ---------- */
 // Short flash on the track button whenever one of its notes sounds
-function flashTrack(ti, t) {
+function flashTrack(ti, t, live) {
   if (!prefs.flash) return;
   const anySolo = S.tracks.some(x => x.solo), tr = S.tracks[ti];
-  if (anySolo ? !tr.solo : tr.mute) return; // solo wins over mute
+  if (!live && (anySolo ? !tr.solo : tr.mute)) return; // solo wins over mute; live playing always shows
   setTimeout(() => {
     // the track button and, on CLIPS, the pad of the clip that is playing pulse together
     [trackButtons[ti], clipPadFor(ti)].forEach(b => {
@@ -5055,13 +5060,13 @@ function clipPadFor(ti) {
   return null;
 }
 // KEYS page: pulse the pads of each note that sounds — the selected track in pink, other tracks in blue
-function flashNote(ti, note, t) {
+function flashNote(ti, note, t, live) {
   if (tokOff('played')) return; // theme: played-note colour switched off
   if (lpView && inLpView) return; // SPLIT VIEWS: note flashes follow the screen's page only
   const own = ti === curTrack;
   if (own ? !prefs.keyFlash : !prefs.otherNotes) return;
   const anySolo = S.tracks.some(x => x.solo), tr = S.tracks[ti];
-  if (anySolo ? !tr.solo : tr.mute) return; // solo wins over mute
+  if (!live && (anySolo ? !tr.solo : tr.mute)) return; // solo wins over mute; live playing always shows
   setTimeout(() => {
     // KEYS page and the step editor's keyboard show the notes as they sound
     if (!(activeMode === 3 || activeMode === 2) || onOverlay()) return;
@@ -5074,7 +5079,7 @@ function flashNote(ti, note, t) {
   }, Math.max(0, (t - AC.currentTime) * 1000));
 }
 Object.assign(UI, {
-  played(ti, note, t) { flashTrack(ti, t); flashNote(ti, note, t); },
+  played(ti, note, t, live) { flashTrack(ti, t, live); flashNote(ti, note, t, live); },
   transport(isPlaying) { if (!isPlaying) freeBlink(); syncFnKeys(); render(); },
   stepShown() { if (activeMode === 2) renderPads(); },
   autoChanged(ti, kind) {

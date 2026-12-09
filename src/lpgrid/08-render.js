@@ -711,10 +711,10 @@ addEventListener('pagehide', () => { if (lpOut) try { lpByHw.forEach((el, id) =>
 
 /* ---------- the screen's side of the engine's UI hooks (see UI in 04-audio.js) ---------- */
 // Short flash on the track button whenever one of its notes sounds
-function flashTrack(ti, t) {
+function flashTrack(ti, t, live) {
   if (!prefs.flash) return;
   const anySolo = S.tracks.some(x => x.solo), tr = S.tracks[ti];
-  if (anySolo ? !tr.solo : tr.mute) return; // solo wins over mute
+  if (!live && (anySolo ? !tr.solo : tr.mute)) return; // solo wins over mute; live playing always shows
   setTimeout(() => {
     // the track button and, on CLIPS, the pad of the clip that is playing pulse together
     [trackButtons[ti], clipPadFor(ti)].forEach(b => {
@@ -735,13 +735,13 @@ function clipPadFor(ti) {
   return null;
 }
 // KEYS page: pulse the pads of each note that sounds — the selected track in pink, other tracks in blue
-function flashNote(ti, note, t) {
+function flashNote(ti, note, t, live) {
   if (tokOff('played')) return; // theme: played-note colour switched off
   if (lpView && inLpView) return; // SPLIT VIEWS: note flashes follow the screen's page only
   const own = ti === curTrack;
   if (own ? !prefs.keyFlash : !prefs.otherNotes) return;
   const anySolo = S.tracks.some(x => x.solo), tr = S.tracks[ti];
-  if (anySolo ? !tr.solo : tr.mute) return; // solo wins over mute
+  if (!live && (anySolo ? !tr.solo : tr.mute)) return; // solo wins over mute; live playing always shows
   setTimeout(() => {
     // KEYS page and the step editor's keyboard show the notes as they sound
     if (!(activeMode === 3 || activeMode === 2) || onOverlay()) return;
@@ -754,7 +754,7 @@ function flashNote(ti, note, t) {
   }, Math.max(0, (t - AC.currentTime) * 1000));
 }
 Object.assign(UI, {
-  played(ti, note, t) { flashTrack(ti, t); flashNote(ti, note, t); },
+  played(ti, note, t, live) { flashTrack(ti, t, live); flashNote(ti, note, t, live); },
   transport(isPlaying) { if (!isPlaying) freeBlink(); syncFnKeys(); render(); },
   stepShown() { if (activeMode === 2) renderPads(); },
   autoChanged(ti, kind) {

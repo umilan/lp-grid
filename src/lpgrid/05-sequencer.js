@@ -91,7 +91,7 @@ function playStep(st, t) {
     if (!tr.clipMute) cl.notes.forEach(n => { // CLIPS muted on the MIDI page: clip notes are silent
       if (n.s !== ps) return;
       if (n.skip === st) { delete n.skip; return; }
-      voice(i, n.n, ts, n.v || 1).stop(ts + n.len * stepDur() - .005);
+      seqVoice = true; try { voice(i, n.n, ts, n.v || 1).stop(ts + n.len * stepDur() - .005); } finally { seqVoice = false; }
     });
     (cl.auto || []).forEach(a => { if (a.s === ps && !SOUND_AUTO.has(a.k)) scheduleAuto(i, a, ts + (a.f || 0) * stepDur()); }); // at its exact moment
   });
