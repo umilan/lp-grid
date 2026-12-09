@@ -2,7 +2,7 @@
 title: Pages
 summary: The five sections (FX, SND, CLIPS, KEYS, MIX), their second pages and the pages laid over them.
 sources: [src/lpgrid/07-pages.js, src/lpgrid/07-actions.js, src/lpgrid/08-render.js]
-updated: v3.40
+updated: v3.41
 ---
 
 # Pages
@@ -29,4 +29,5 @@ In order (first match wins, `OVERLAY_PAGES`): **MIDI** (opens on ARP & LATCH per
 - Played notes flash (own track pink, other tracks blue) on KEYS and the step editor's keyboard.
 - Step editor keyboard: with a step selected, a key adds / removes its note on that step. While playing without REC a key never adds (free play isn't stored) but still removes a note the step has; with REC on the keys record live.
 - Step editor keyboard: the current note (the one an empty-step tap writes, `tr.last`) blinks like other active items (`blinkTone`). Indicator blinking (`blinkLoop`) runs at 8 flips per beat: on and off for a 1/32 each.
+- Step editor playhead: shown while playing on clips with notes that are playing, and on empty clips / empty slots too (so you can see where you are before writing).
 - LP Mini differences come from [Layouts](layouts.md) (`geo()`), not from the pages' own code.

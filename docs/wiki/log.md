@@ -92,3 +92,6 @@ pages.md: while playing without REC, a key removes its note from the selected st
 
 ## [2026-12-09] ingest | Current step note blinks; blinking 2x faster (v3.40)
 pages.md: the step editor keyboard blinks the current note; blinkLoop runs at bpm × 8 flips per minute (was × 4).
+
+## [2026-12-09] ingest | Playhead on empty clips (v3.41)
+pages.md: the step editor shows the playhead on empty clips and empty slots while playing.

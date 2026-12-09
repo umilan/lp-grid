@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.40';
+const APP_VERSION = 'v3.41';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -2853,7 +2853,8 @@ const PAGES = [
         const auto = cl && (cl.auto || []).some(inR); // • = FX automation on this step
         const ns = [...new Set(notes.map(n => n.n))].sort((a, b) => b - a), shown = ns.length > 4 ? [...ns.slice(0, 3).map(noteName), `+${ns.length - 3}`] : ns.map(noteName); // every note, highest on top
         const lab = (ns.length ? shown.join('\n') : `${s + 1}`) + (auto ? ' •' : ''); // step numbers run through the whole clip (1 … 32)
-        const state = playing && cl && !tr.stopped && curStep >= 0 && inR({ s: curStep % L.len }) && !tokOff('playhead') ? 'seqhead' : notes.length || auto ? 'stepon' : 'step';
+        const empty = !cl || (!cl.notes.length && !(cl.auto || []).length); // an empty clip shows the playhead too, so you can see where you are
+        const state = playing && (empty || !tr.stopped) && curStep >= 0 && inR({ s: curStep % L.len }) && !tokOff('playhead') ? 'seqhead' : notes.length || auto ? 'stepon' : 'step';
         if (clipboard && clipboard.kind === 'step' && clipboard.from[0] === curTrack && clipboard.from[1] === tr.active && inR({ s: clipboard.from[2] }))
           return { label: lab, tone: selBlink ? 'copied' : state, multi: ns.length > 2 }; // the copied step blinks green
         return { label: lab, tone: tr.sel >= 0 && inR({ s: tr.sel }) && selBlink ? 'stepsel' : state, multi: ns.length > 2 }; // selected step blinks
