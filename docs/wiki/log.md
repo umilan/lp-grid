@@ -77,3 +77,6 @@ pages.md: MIX page 2 (meters): a tap sets that track's volume (fadeLvl over the 
 
 ## [2026-12-09] ingest | TRACK PAGES climb the right column (v3.35)
 settings.md, gestures.md: a repeated track tap goes KEYS → CLIPS → SND → FX → KEYS, the four page buttons from the bottom up (trackPageOrder reads their on-screen position).
+
+## [2026-12-09] ingest | Step editor keys while playing (v3.36)
+pages.md: while playing without REC, the step editor keyboard only plays; a selected step takes notes only when stopped.

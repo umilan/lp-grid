@@ -36,6 +36,9 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
     ok(`${lay} CLIPS: STOP ROW on shows STOP pads`, await p.evaluate(l => { prefs.stopRow = true; T.go(l, 2, false); const ok = T.lab(4, 0) === 'STOP'; prefs.stopRow = false; return ok; }, lay));
     ok(`${lay} CLIPS: the playing clip's pad is found for its flash`, await p.evaluate(l => { T.go(l, 2, false); const e = clipPadFor(0); return !!e && clipRow(pads.findIndex(row => row.includes(e))) === S.tracks[0].active; }, lay));
     ok(`${lay} CLIPS: tapping an empty slot starts recording a new clip`, await p.evaluate(l => { T.go(l, 2, false, 3); const st = window.startPlay; window.startPlay = () => {}; prefs.recWait = true; T.tap(4, 3); const r = S.rec && !!S.tracks[3].clips[3]; setRec(false); window.startPlay = st; return r; }, lay));
+    ok(`${lay} step edit: while playing without REC the keys only play (a selected step keeps its notes)`, await p.evaluate(l => { T.go(l, 2, true, 2); const tr = S.tracks[2]; ensureClip(tr); const cl = tr.clips[tr.active]; tr.sel = 1; const L = stepLayout(cl); const before = cl.notes.length;
+      const r = 7, c = [...Array(8)].findIndex((_, c) => pianoNote(r - L.kbStart, c, L.pairs, L.base) !== null);
+      playing = true; S.rec = false; T.tap(r, c); const kept = cl.notes.length === before; playing = false; T.tap(r, c); const added = cl.notes.length === before + 1; T.tap(r, c); tr.sel = -1; return kept && added; }, lay));
     // KEYS
     ok(`${lay} KEYS: kit layout REPEAT on row ${top + 1}`, await p.evaluate(([l, top]) => { T.go(l, 3, false, 0); return /REPEAT/.test(T.lab(top, 0)); }, [lay, top]));
     ok(`${lay} KEYS: octave keys ${lay === 'mini' ? 'beside the keyboard' : 'not needed (arrow buttons)'}`, await p.evaluate(([l]) => { T.go(l, 3, false, 0); return (T.d(6, 0).tone === 'octkey') === (l === 'mini'); }, [lay]));

@@ -452,7 +452,7 @@ const PAGES = [
         info.v = liveVoice(curTrack, n, AC.currentTime);
         tr.last = n;
         if (S.rec && (playing || S.recArm)) info.rec = recordOn(curTrack, n); // recording: the keys record live (even with a step selected)
-        else if (tr.sel >= 0) {
+        else if (tr.sel >= 0 && !playing) { // a selected step takes the key's note (while playing without REC the keys only play)
           commit();
           ensureClip(tr);
           const cl = tr.clips[tr.active];

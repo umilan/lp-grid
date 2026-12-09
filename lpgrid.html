@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.35';
+const APP_VERSION = 'v3.36';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -2965,7 +2965,7 @@ const PAGES = [
         info.v = liveVoice(curTrack, n, AC.currentTime);
         tr.last = n;
         if (S.rec && (playing || S.recArm)) info.rec = recordOn(curTrack, n); // recording: the keys record live (even with a step selected)
-        else if (tr.sel >= 0) {
+        else if (tr.sel >= 0 && !playing) { // a selected step takes the key's note (while playing without REC the keys only play)
           commit();
           ensureClip(tr);
           const cl = tr.clips[tr.active];
