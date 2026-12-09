@@ -95,3 +95,6 @@ pages.md: the step editor keyboard blinks the current note; blinkLoop runs at bp
 
 ## [2026-12-09] ingest | Playhead on empty clips (v3.41)
 pages.md: the step editor shows the playhead on empty clips and empty slots while playing.
+
+## [2026-12-09] ingest | Silent step taps (v3.42)
+pages.md: a step pad tap no longer previews the note.

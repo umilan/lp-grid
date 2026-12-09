@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.41';
+const APP_VERSION = 'v3.42';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -2960,11 +2960,11 @@ const PAGES = [
           if (oneNoteOn(tr)) { // ONE NOTE: a tap adds or removes just that note on the step
             const hit = n => inR(n) && sameNote(tr, n.n);
             if (cl.notes.some(hit)) cl.notes = cl.notes.filter(n => !hit(n));
-            else { cl.notes.push({ s, n: tr.last, len: 1 }); voice(curTrack, tr.last, AC.currentTime).stop(AC.currentTime + .2); }
+            else { cl.notes.push({ s, n: tr.last, len: 1 }); }
             return;
           }
           const first = cl.notes.filter(inR).sort((a, b) => a.s - b.s)[0];
-          if (!first) { cl.notes.push({ s, n: tr.last, len: 1 }); tr.sel = s; voice(curTrack, tr.last, AC.currentTime).stop(AC.currentTime + .2); }
+          if (!first) { cl.notes.push({ s, n: tr.last, len: 1 }); tr.sel = s; }
           else if (!(tr.sel >= 0 && inR({ s: tr.sel }))) tr.sel = first.s; // zoomed out: the pad's first step with notes
           else { cl.notes = cl.notes.filter(n => !inR(n)); cl.auto = (cl.auto || []).filter(a => !inR(a)); tr.sel = -1; say(`Step ${s + 1} cleared`); }
         };
