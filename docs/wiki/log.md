@@ -101,3 +101,6 @@ pages.md: a step pad tap no longer previews the note.
 
 ## [2026-12-09] ingest | Current note flashes like FX edit (v3.43)
 pages.md: the step editor's current note flashes selpage (as the edited effect on FX) instead of blinkTone, which was invisible where Active ≈ the white keys.
+
+## [2026-12-09] ingest | Current note: active + flash (v3.44)
+pages.md: the step editor's current note alternates Active and selpage (it is the active note). testing.md: golden abf3d46d638bc15a.

@@ -349,7 +349,7 @@ const PAGES = [
       const base = (r - L.kbStart) % 2 === 0 ? 'dark' : 'keywhite';
       if (oneNoteOn(tr)) return { label: noteName(n), tone: sameNote(tr, n) ? (selBlink ? 'selpage' : 'sel') : base }; // the note being shown flashes (as the edited effect on FX)
       const inStep = cl && tr.sel >= 0 && cl.notes.some(x => x.s === tr.sel && x.n === n);
-      return { label: noteName(n), tone: inStep ? 'sel' : n === tr.last && selBlink ? 'selpage' : base }; // the note a step tap writes flashes like the edited effect on FX
+      return { label: noteName(n), tone: n === tr.last ? (selBlink ? 'selpage' : 'sel') : inStep ? 'sel' : base }; // the note a step tap writes: active, flashing like the edited effect on FX
     },
     down(r, c, tr, info, id, d) {
       if (!page2 || r < 2) {
