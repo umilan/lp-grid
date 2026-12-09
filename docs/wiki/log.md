@@ -110,3 +110,6 @@ pages.md: sceneDesc flashes sel ↔ selpage for the active scene.
 
 ## [2026-12-09] ingest | Cmd+S / Ctrl+S saves the project (v3.46)
 gestures.md: Cmd+S / Ctrl+S = quickSave. keytones.md: the host forwards it as kt: save.
+
+## [2026-12-09] ingest | Hold SOLO = mute others (v3.47)
+pages.md: holding a SOLO pad alone (≥ 0.5 s) mutes every other track (again = unmute) and clears solos.

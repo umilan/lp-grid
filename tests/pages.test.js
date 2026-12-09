@@ -48,6 +48,9 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
     ok(`${lay} MIX: SOLO on row ${top + 1}, MUTE at the bottom`, await p.evaluate(([l, top]) => { T.go(l, 4, false); return T.lab(top, 0) === 'SOLO' && T.lab(7, 0) === 'MUTE' && /^VOL/.test(T.lab(6, 0)); }, [lay, top]));
     ok(`${lay} MIX: a fader tap sets the volume`, await p.evaluate(([l, top]) => { T.go(l, 4, false); T.tap(6, 2); const lo = S.tracks[2].vol === 0; T.tap(top + 1, 2); return lo && S.tracks[2].vol === 5; }, [lay, top]));
     ok(`${lay} MIX: SOLO tap solos the track`, await p.evaluate(([l, top]) => { T.go(l, 4, false); T.tap(top, 3); const ok = S.tracks[3].solo && !S.tracks[0].solo; T.tap(top, 3); return ok && !S.tracks[3].solo; }, [lay, top]));
+    ok(`${lay} MIX: hold SOLO = mute all other tracks (again = unmute)`, await p.evaluate(async ([l, top]) => { T.go(l, 4, false); S.tracks.forEach(x => { x.mute = false; x.solo = false; });
+      const hold = async () => { padDown(top, 2); await new Promise(r => setTimeout(r, 550)); padUp(top, 2); };
+      await hold(); const m = S.tracks.every((x, j) => j === 2 ? !x.mute && !x.solo : x.mute); await hold(); const u = S.tracks.every(x => !x.mute && !x.solo); return m && u; }, [lay, top]));
     ok(`${lay} MIX meters: a tap is an invisible fader (bottom = lowest, top = highest)`, await p.evaluate(([l, top]) => { T.go(l, 4, true); T.tap(7, 4); const lo = S.tracks[4].vol === 0; T.tap(top, 4); const hi = S.tracks[4].vol === 5; return lo && hi && !S.tracks[4].mute && !S.tracks[4].solo; }, [lay, top]));
     ok(`${lay} MIX meters: 8 levels over the rows on show`, await p.evaluate(([l, top]) => { T.go(l, 4, true); meterLvl.fill(0); meterLvl[0] = 8; render(); const n = pads.filter((row, r) => r >= top && /meter/.test(row[0].className)).length; meterLvl.fill(0); return n === 8 - top; }, [lay, top]));
     // PROJECTS / SETTINGS / CLICK

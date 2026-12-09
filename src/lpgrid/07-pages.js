@@ -554,9 +554,14 @@ const PAGES = [
           others.forEach(([id, inf]) => { inf.soloUsed = true; S.tracks[id % 8].solo = true; });
           info.soloUsed = true; t.solo = !t.solo; sayS();
         } else { // a plain tap (on release): this track alone, or off if it was the only solo
-          info.hold = 0;
+          info.hold = 0; const t0 = performance.now();
           info.onTap = () => {
             if (info.soloUsed) return;
+            if (performance.now() - t0 >= 500) { // a hold (no other SOLO tapped): mute every other track instead (again = unmute them)
+              const others = S.tracks.filter((x, j) => j !== c), all = others.every(x => x.mute);
+              others.forEach(x => { x.mute = !all; }); t.mute = false; S.tracks.forEach(x => { x.solo = false; });
+              applyMix(); say(all ? 'Other tracks unmuted' : `All tracks muted except ${labelOf(trackButtons[c]).replace(/\n/g, ' ')}`); render(); return;
+            }
             if (t.solo && !S.tracks.some((x, j) => j !== c && x.solo)) t.solo = false;
             else S.tracks.forEach((x, j) => { x.solo = j === c; });
             applyMix(); sayS(); render();
