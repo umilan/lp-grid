@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.45';
+const APP_VERSION = 'v3.46';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -4231,6 +4231,10 @@ function keyNoteUp(code) {
 }
 // typing in a text field or using the Audio & MIDI window doesn't play or trigger shortcuts
 const inDialog = e => e.target instanceof HTMLInputElement || !!(e.target.closest && e.target.closest('dialog'));
+// Cmd+S / Ctrl+S: save the project (like SAVE twice: in place, or a new slot for a new project), not the web page
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === 'KeyS') { e.preventDefault(); if (!e.repeat) quickSave(false); }
+}, true);
 document.addEventListener('keydown', e => {
   if (settings || e.ctrlKey || e.metaKey || e.altKey) return;
   if (inDialog(e)) return;
@@ -5341,6 +5345,7 @@ window.addEventListener('message', e => {
     else if (d.kt === 'openLpSettings') { ioOpen(true); ioTab(d.tab || 'lp'); }
     else if (d.kt === 'closeLpSettings') { ioKeepPanel = true; ioOpen(false); ioKeepPanel = false; } // keytones closed its sidebar
     else if (d.kt === 'err') logError(d.msg, d.stack, 'keytones'); // keytones' own errors land in the same log
+    else if (d.kt === 'save') quickSave(false); // Cmd+S / Ctrl+S pressed in keytones
     else if (d.kt === 'play') { // keytones' keys (on screen / computer keyboard) play an LP grid track
       audio();
       const ti = d.track >= 1 && d.track <= 8 ? d.track - 1 : curTrack, k = `${ti}:${d.n}`;

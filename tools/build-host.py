@@ -34,6 +34,8 @@ bridge = "<script>\n" + open(os.path.join(os.path.dirname(os.path.abspath(__file
   fr.className = 'lpg-frame'; fr.src = 'lpgrid.html'; fr.title = 'LP grid'; fr.allow = 'midi; microphone; autoplay; clipboard-write';
   view.append(fr);
   const toLp = m => { try { fr.contentWindow.postMessage(m, '*'); } catch (_) {} };
+  // Cmd+S / Ctrl+S here (keytones focused): LP grid saves its project instead of the browser saving the page
+  document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === 'KeyS') { e.preventDefault(); if (!e.repeat) toLp({ kt: 'save' }); } }, true);
   // keytones' own errors go to LP grid's error log (Settings > Diagnostics); kept until LP grid is ready
   const errQ = [];
   const sendErr = (msg, stack) => { const m = { kt: 'err', msg: String(msg).slice(0, 300), stack: String(stack || '').slice(0, 400) }; if (lpReady) toLp(m); else errQ.push(m); };

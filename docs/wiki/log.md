@@ -107,3 +107,6 @@ pages.md: the step editor's current note alternates Active and selpage (it is th
 
 ## [2026-12-09] ingest | Active scene flashes (v3.45)
 pages.md: sceneDesc flashes sel ↔ selpage for the active scene.
+
+## [2026-12-09] ingest | Cmd+S / Ctrl+S saves the project (v3.46)
+gestures.md: Cmd+S / Ctrl+S = quickSave. keytones.md: the host forwards it as kt: save.

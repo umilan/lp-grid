@@ -1132,6 +1132,10 @@ function keyNoteUp(code) {
 }
 // typing in a text field or using the Audio & MIDI window doesn't play or trigger shortcuts
 const inDialog = e => e.target instanceof HTMLInputElement || !!(e.target.closest && e.target.closest('dialog'));
+// Cmd+S / Ctrl+S: save the project (like SAVE twice: in place, or a new slot for a new project), not the web page
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === 'KeyS') { e.preventDefault(); if (!e.repeat) quickSave(false); }
+}, true);
 document.addEventListener('keydown', e => {
   if (settings || e.ctrlKey || e.metaKey || e.altKey) return;
   if (inDialog(e)) return;

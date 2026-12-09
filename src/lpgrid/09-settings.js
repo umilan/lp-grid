@@ -161,6 +161,7 @@ window.addEventListener('message', e => {
     else if (d.kt === 'openLpSettings') { ioOpen(true); ioTab(d.tab || 'lp'); }
     else if (d.kt === 'closeLpSettings') { ioKeepPanel = true; ioOpen(false); ioKeepPanel = false; } // keytones closed its sidebar
     else if (d.kt === 'err') logError(d.msg, d.stack, 'keytones'); // keytones' own errors land in the same log
+    else if (d.kt === 'save') quickSave(false); // Cmd+S / Ctrl+S pressed in keytones
     else if (d.kt === 'play') { // keytones' keys (on screen / computer keyboard) play an LP grid track
       audio();
       const ti = d.track >= 1 && d.track <= 8 ? d.track - 1 : curTrack, k = `${ti}:${d.n}`;
