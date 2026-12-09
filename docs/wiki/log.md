@@ -80,3 +80,6 @@ settings.md, gestures.md: a repeated track tap goes KEYS → CLIPS → SND → F
 
 ## [2026-12-09] ingest | Step editor keys while playing (v3.36)
 pages.md: while playing without REC, the step editor keyboard only plays; a selected step takes notes only when stopped.
+
+## [2026-12-09] ingest | CLIPS opens on the step editor (v3.37)
+pages.md: mainPage2 includes CLIPS; CLIPS again = clip slots.

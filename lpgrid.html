@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.36';
+const APP_VERSION = 'v3.37';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -1021,7 +1021,7 @@ S.tracks = JSON.parse(DEMOS[0].data).tracks.map(d => Object.assign(newTrack(d.pr
 let curTrack = 0;     // T1–T4
 let activeMode = 3;   // 0 FX/EDIT, 1 INST/SND, 2 CLIP/SEQ, 3 KEY/FRET
 let page2 = false;    // pressing the active section key again
-const mainPage2 = i => i === 0;
+const mainPage2 = i => i === 0 || i === 2; // FX opens on its effect settings, CLIPS on the step editor (the button again = the other page)
 // which page is showing: one of the 5 sections (activeMode + page2), or a page laid over them
 // (grid / app settings, projects, MIDI). The XY pad is part of FX page 2.
 const onOverlay = () => !!(settings || appSettings || projPage || midiPage);
