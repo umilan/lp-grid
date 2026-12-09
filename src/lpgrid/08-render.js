@@ -381,9 +381,9 @@ function lpTest() {
    LED values are Launchpad palette indices (velocity). Each hue has four steps: n = pastel, n+1 = full,
    n+2 = dim, n+3 = faint (red 4, orange 8, yellow 12, lime 16, green 20, teal 28, cyan 32, sky 36,
    blue 40/44, violet 48, magenta 52, pink 56); greys are 1 dim, 2 mid, 3 white; 0 = off. */
-const SHARED_ROLES = { // same meaning in every theme, as on Novation hardware: red = recording, yellow = mute, blue = solo
+const SHARED_ROLES = { // same meaning in every theme, as on Novation hardware: red = recording, yellow = mute and solo (dim = off)
   rec: ['#e8221b', 5], recDim: ['#4a0f0d', 6], queued: ['#f6b3d1', 56], queuedDim: [null, 59],
-  mute: ['#f7ecb5', 15], muteOn: ['#f2c200', 13], solo: ['#b9d4f5', 47], soloOn: ['#1f6fe5', 45],
+  mute: ['#f7ecb5', 15], muteOn: ['#f2c200', 13], solo: ['#595900', 14], soloOn: ['#ffe600', 13],
   success: ['#2fbf4f', 21], arm: ['#f4b9b5', 6], copied: ['#ffe14a', 13], detected: ['#e8221b', 5], meterLo: ['#2fbf4f', 21], meterMid: ['#f2c200', 13], meterHi: ['#e8221b', 5], allDim: ['#34466e', 46], allKey: ['#34466e', 46], press: ['#f9e58d', 13],
   noteOwn: [null, 52], noteOther: [null, 41],
 };

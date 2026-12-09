@@ -154,6 +154,9 @@ function fadeLvl(r, bottom = 7, max = 7, topRow = 0) {
   if (r < top || r > bottom) return -1;
   return Math.round((bottom - r) * max / (bottom - top));
 }
+// MIX: SOLO on the top pad row, the volume fader from the row below it down to row 6, MUTE on row 7
+const soloRow = () => LY().topRow;
+const mixLvl = r => fadeLvl(r, 6, 5, soloRow() + 1);
 // the pad row that shows a value (for markers such as the XY point)
 function fadeRow(v, bottom = 7, max = 7) {
   let best = bottom, bd = Infinity;
@@ -1017,7 +1020,7 @@ function onState(r, c) {
   }
   const t = S.tracks[c];
   if (activeMode === 0 && !page2 && r > 0) return !!t.fxOn[fxAt(r)];
-  if (activeMode === 4 && r >= 6) return r === 7 ? t.solo : t.mute;
+  if (activeMode === 4 && !page2 && (r === 7 || r === soloRow())) return r === 7 ? t.mute : t.solo;
   if (activeMode === 2 && !page2 && r >= 4) return null; // STOP / scenes / keyboard: no painting
   if (activeMode === 2 && page2 && r >= 2) {
     const tr = S.tracks[curTrack], cl = tr.clips[tr.active], L = stepLayout(cl);

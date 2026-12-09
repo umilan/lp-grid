@@ -396,6 +396,10 @@ const PREFS_UPGRADES = [
     const R = P.midiRoles || {}, at = { trig: 1, pad8: 2, keys: 3 }, sl = P.midiSlots || ['', '', '', ''];
     Object.keys(R).forEach(n => { if (at[R[n]] !== undefined) { if (!sl[at[R[n]]]) sl[at[R[n]]] = n; R[n] = 'midi'; } });
     P.midiSlots = sl; }],
+  ['v3.32: SOLO is yellow (dim off, bright on); it was blue', P => {
+    const was = { solo: ['#b9d4f5', 47], soloOn: ['#1f6fe5', 45] }, now = { solo: ['#595900', 14], soloOn: ['#ffe600', 13] };
+    [P.customTheme?.tokens, P.customTheme?.base].forEach(t => { if (t) Object.keys(was).forEach(k => {
+      const v = t[k]; if (Array.isArray(v) && (String(v[0]).toLowerCase() === was[k][0] || v[1] === was[k][1])) t[k] = [...now[k]]; }); }); }],
 ];
 {
   const done = prefs.dataVer ?? (prefs.dupFix ? 2 : prefs.colFix ? 1 : 0); // (older versions kept one flag per fix)

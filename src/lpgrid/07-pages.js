@@ -512,27 +512,27 @@ const PAGES = [
       return;
     },
   },
-  { // 4: MIX · MIX: column = track; fader on rows 1–6, then MUTE and SOLO
+  { // 4: MIX · MIX: column = track; SOLO on the top pad row, the fader below it, MUTE at the bottom
     name: 'MIX',
     desc(r, c, tr) {
       if (page2) return meterDesc(r, c); // MIX again: live meters
       const t = S.tracks[c];
-      if (r === 7) return { label: 'SOLO', tone: t.solo ? 'soloon' : 'solooff' }; // MUTE above, SOLO at the bottom
-      if (r === 6) return { label: 'MUTE', tone: t.mute ? 'muteon' : 'muteoff', faded: anySoloed() };
+      if (r === soloRow()) return { label: 'SOLO', tone: t.solo ? 'soloon' : 'solooff' }; // SOLO on top, MUTE at the bottom
+      if (r === 7) return { label: 'MUTE', tone: t.mute ? 'muteon' : 'muteoff', faded: anySoloed() };
       // the value sits on the fader's top lit cell
       const dot = activeAuto(c).some(a => a.k === 'vol') ? ' •' : '';
       // faders of silent tracks are dimmed: not soloed while anything is soloed, otherwise muted
-      const lv = fadeLvl(r, 5, 5);
+      const lv = mixLvl(r);
       if (lv < 0) return { tone: 'off' };
-      return { label: r === 5 ? `VOL${dot}\n${Math.round(VOL[0] * 100)}` : `${Math.round(VOL[lv] * 100)}`, tone: lv <= t.vol ? 'sel' : 'white', faded: anySoloed() ? !t.solo : t.mute };
+      return { label: r === 6 ? `VOL${dot}\n${Math.round(VOL[0] * 100)}` : `${Math.round(VOL[lv] * 100)}`, tone: lv <= t.vol ? 'sel' : 'white', faded: anySoloed() ? !t.solo : t.mute };
     },
     down(r, c, tr, info, id, d) {
       if (page2) { selectTrack(c); say(`${labelOf(trackButtons[c]).replace(/\n/g, ' ')} \u00b7 meters (MIX again: faders)`); return; } // meters: a tap picks the track
       const t = S.tracks[c], name = labelOf(trackButtons[c]);
-      if (r === 6) { t.mute = !t.mute; say(`${name} ${t.mute ? 'muted' : 'unmuted'}${anySoloed() ? ' · takes effect when solo is off' : ''}`); }
-      else if (r === 7) { // SOLO is exclusive; hold one SOLO and tap others to solo several
+      if (r === 7) { t.mute = !t.mute; say(`${name} ${t.mute ? 'muted' : 'unmuted'}${anySoloed() ? ' · takes effect when solo is off' : ''}`); }
+      else if (r === soloRow()) { // SOLO is exclusive; hold one SOLO and tap others to solo several
         const sayS = () => { const n = S.tracks.filter(x => x.solo); say(n.length ? `Solo · ${S.tracks.map((x, j) => x.solo ? labelOf(trackButtons[j]) : null).filter(Boolean).join(', ')}` : 'Solo off'); };
-        const others = [...held.entries()].filter(([id]) => id !== r * 8 + c && Math.floor(id / 8) === 7);
+        const others = [...held.entries()].filter(([id]) => id !== r * 8 + c && Math.floor(id / 8) === r);
         if (others.length) { // held SOLOs + this one = several solos
           others.forEach(([id, inf]) => { inf.soloUsed = true; S.tracks[id % 8].solo = true; });
           info.soloUsed = true; t.solo = !t.solo; sayS();
@@ -547,8 +547,8 @@ const PAGES = [
         }
       }
       else if (mods.clear) { clearAuto(c, a => a.k === 'vol', 'Volume'); return; }
-      else if (fadeLvl(r, 5, 5) < 0) return;
-      else { commit(); t.vol = fadeLvl(r, 5, 5); recordAuto(c, { k: 'vol', v: t.vol }); say(`${name} volume ${volPct(t)}%`); }
+      else if (mixLvl(r) < 0) return;
+      else { commit(); t.vol = mixLvl(r); recordAuto(c, { k: 'vol', v: t.vol }); say(`${name} volume ${volPct(t)}%`); }
       applyMix();
       return;
     },

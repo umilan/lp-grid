@@ -65,3 +65,6 @@ themes.md: a Settings tab tap or a filter text closes the theme editor (before, 
 
 ## [2026-12-03] ingest | MIDI input slots M1–M4 (v3.31)
 pages.md, settings.md, projects.md: MIDI page device rows are M1–M4; Settings > MIDI picks a source per slot (shown under M#); device roles are Launchpad / MIDI / Ignore; project v4 and a prefs step move the old slots over.
+
+## [2026-12-09] ingest | MIX: SOLO on top, yellow (v3.32)
+pages.md: SOLO row on top (dim yellow, bright yellow on), faders below, MUTE at the bottom; SHARED_ROLES and CSS defaults changed; a prefs step turns unchanged blue SOLO colours in custom themes yellow. testing.md: new golden fingerprint 03a3af1f05c2ab14.

@@ -33,10 +33,10 @@
     --mute-off-ink: #4a3d00;
     --mute-on: #f2c200;
     --mute-on-ink: #2a2200;
-    --solo-off: #b9d4f5;
-    --solo-off-ink: #0d2a52;
-    --solo-on: #1f6fe5;
-    --solo-on-ink: #ffffff;
+    --solo-off: #595900;
+    --solo-off-ink: #f2eec0;
+    --solo-on: #ffe600;
+    --solo-on-ink: #000000;
     --note-own: rgba(215, 123, 209, .75);   /* selected track's notes on KEYS */
     --note-other: rgba(31, 111, 229, .5);   /* other tracks' notes on KEYS */
     --arm-off: #f4b9b5;
@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.31';
+const APP_VERSION = 'v3.32';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -1274,6 +1274,10 @@ const PREFS_UPGRADES = [
     const R = P.midiRoles || {}, at = { trig: 1, pad8: 2, keys: 3 }, sl = P.midiSlots || ['', '', '', ''];
     Object.keys(R).forEach(n => { if (at[R[n]] !== undefined) { if (!sl[at[R[n]]]) sl[at[R[n]]] = n; R[n] = 'midi'; } });
     P.midiSlots = sl; }],
+  ['v3.32: SOLO is yellow (dim off, bright on); it was blue', P => {
+    const was = { solo: ['#b9d4f5', 47], soloOn: ['#1f6fe5', 45] }, now = { solo: ['#595900', 14], soloOn: ['#ffe600', 13] };
+    [P.customTheme?.tokens, P.customTheme?.base].forEach(t => { if (t) Object.keys(was).forEach(k => {
+      const v = t[k]; if (Array.isArray(v) && (String(v[0]).toLowerCase() === was[k][0] || v[1] === was[k][1])) t[k] = [...now[k]]; }); }); }],
 ];
 {
   const done = prefs.dataVer ?? (prefs.dupFix ? 2 : prefs.colFix ? 1 : 0); // (older versions kept one flag per fix)
@@ -3016,27 +3020,27 @@ const PAGES = [
       return;
     },
   },
-  { // 4: MIX · MIX: column = track; fader on rows 1–6, then MUTE and SOLO
+  { // 4: MIX · MIX: column = track; SOLO on the top pad row, the fader below it, MUTE at the bottom
     name: 'MIX',
     desc(r, c, tr) {
       if (page2) return meterDesc(r, c); // MIX again: live meters
       const t = S.tracks[c];
-      if (r === 7) return { label: 'SOLO', tone: t.solo ? 'soloon' : 'solooff' }; // MUTE above, SOLO at the bottom
-      if (r === 6) return { label: 'MUTE', tone: t.mute ? 'muteon' : 'muteoff', faded: anySoloed() };
+      if (r === soloRow()) return { label: 'SOLO', tone: t.solo ? 'soloon' : 'solooff' }; // SOLO on top, MUTE at the bottom
+      if (r === 7) return { label: 'MUTE', tone: t.mute ? 'muteon' : 'muteoff', faded: anySoloed() };
       // the value sits on the fader's top lit cell
       const dot = activeAuto(c).some(a => a.k === 'vol') ? ' •' : '';
       // faders of silent tracks are dimmed: not soloed while anything is soloed, otherwise muted
-      const lv = fadeLvl(r, 5, 5);
+      const lv = mixLvl(r);
       if (lv < 0) return { tone: 'off' };
-      return { label: r === 5 ? `VOL${dot}\n${Math.round(VOL[0] * 100)}` : `${Math.round(VOL[lv] * 100)}`, tone: lv <= t.vol ? 'sel' : 'white', faded: anySoloed() ? !t.solo : t.mute };
+      return { label: r === 6 ? `VOL${dot}\n${Math.round(VOL[0] * 100)}` : `${Math.round(VOL[lv] * 100)}`, tone: lv <= t.vol ? 'sel' : 'white', faded: anySoloed() ? !t.solo : t.mute };
     },
     down(r, c, tr, info, id, d) {
       if (page2) { selectTrack(c); say(`${labelOf(trackButtons[c]).replace(/\n/g, ' ')} \u00b7 meters (MIX again: faders)`); return; } // meters: a tap picks the track
       const t = S.tracks[c], name = labelOf(trackButtons[c]);
-      if (r === 6) { t.mute = !t.mute; say(`${name} ${t.mute ? 'muted' : 'unmuted'}${anySoloed() ? ' · takes effect when solo is off' : ''}`); }
-      else if (r === 7) { // SOLO is exclusive; hold one SOLO and tap others to solo several
+      if (r === 7) { t.mute = !t.mute; say(`${name} ${t.mute ? 'muted' : 'unmuted'}${anySoloed() ? ' · takes effect when solo is off' : ''}`); }
+      else if (r === soloRow()) { // SOLO is exclusive; hold one SOLO and tap others to solo several
         const sayS = () => { const n = S.tracks.filter(x => x.solo); say(n.length ? `Solo · ${S.tracks.map((x, j) => x.solo ? labelOf(trackButtons[j]) : null).filter(Boolean).join(', ')}` : 'Solo off'); };
-        const others = [...held.entries()].filter(([id]) => id !== r * 8 + c && Math.floor(id / 8) === 7);
+        const others = [...held.entries()].filter(([id]) => id !== r * 8 + c && Math.floor(id / 8) === r);
         if (others.length) { // held SOLOs + this one = several solos
           others.forEach(([id, inf]) => { inf.soloUsed = true; S.tracks[id % 8].solo = true; });
           info.soloUsed = true; t.solo = !t.solo; sayS();
@@ -3051,8 +3055,8 @@ const PAGES = [
         }
       }
       else if (mods.clear) { clearAuto(c, a => a.k === 'vol', 'Volume'); return; }
-      else if (fadeLvl(r, 5, 5) < 0) return;
-      else { commit(); t.vol = fadeLvl(r, 5, 5); recordAuto(c, { k: 'vol', v: t.vol }); say(`${name} volume ${volPct(t)}%`); }
+      else if (mixLvl(r) < 0) return;
+      else { commit(); t.vol = mixLvl(r); recordAuto(c, { k: 'vol', v: t.vol }); say(`${name} volume ${volPct(t)}%`); }
       applyMix();
       return;
     },
@@ -3224,6 +3228,9 @@ function fadeLvl(r, bottom = 7, max = 7, topRow = 0) {
   if (r < top || r > bottom) return -1;
   return Math.round((bottom - r) * max / (bottom - top));
 }
+// MIX: SOLO on the top pad row, the volume fader from the row below it down to row 6, MUTE on row 7
+const soloRow = () => LY().topRow;
+const mixLvl = r => fadeLvl(r, 6, 5, soloRow() + 1);
 // the pad row that shows a value (for markers such as the XY point)
 function fadeRow(v, bottom = 7, max = 7) {
   let best = bottom, bd = Infinity;
@@ -4087,7 +4094,7 @@ function onState(r, c) {
   }
   const t = S.tracks[c];
   if (activeMode === 0 && !page2 && r > 0) return !!t.fxOn[fxAt(r)];
-  if (activeMode === 4 && r >= 6) return r === 7 ? t.solo : t.mute;
+  if (activeMode === 4 && !page2 && (r === 7 || r === soloRow())) return r === 7 ? t.mute : t.solo;
   if (activeMode === 2 && !page2 && r >= 4) return null; // STOP / scenes / keyboard: no painting
   if (activeMode === 2 && page2 && r >= 2) {
     const tr = S.tracks[curTrack], cl = tr.clips[tr.active], L = stepLayout(cl);
@@ -4694,9 +4701,9 @@ function lpTest() {
    LED values are Launchpad palette indices (velocity). Each hue has four steps: n = pastel, n+1 = full,
    n+2 = dim, n+3 = faint (red 4, orange 8, yellow 12, lime 16, green 20, teal 28, cyan 32, sky 36,
    blue 40/44, violet 48, magenta 52, pink 56); greys are 1 dim, 2 mid, 3 white; 0 = off. */
-const SHARED_ROLES = { // same meaning in every theme, as on Novation hardware: red = recording, yellow = mute, blue = solo
+const SHARED_ROLES = { // same meaning in every theme, as on Novation hardware: red = recording, yellow = mute and solo (dim = off)
   rec: ['#e8221b', 5], recDim: ['#4a0f0d', 6], queued: ['#f6b3d1', 56], queuedDim: [null, 59],
-  mute: ['#f7ecb5', 15], muteOn: ['#f2c200', 13], solo: ['#b9d4f5', 47], soloOn: ['#1f6fe5', 45],
+  mute: ['#f7ecb5', 15], muteOn: ['#f2c200', 13], solo: ['#595900', 14], soloOn: ['#ffe600', 13],
   success: ['#2fbf4f', 21], arm: ['#f4b9b5', 6], copied: ['#ffe14a', 13], detected: ['#e8221b', 5], meterLo: ['#2fbf4f', 21], meterMid: ['#f2c200', 13], meterHi: ['#e8221b', 5], allDim: ['#34466e', 46], allKey: ['#34466e', 46], press: ['#f9e58d', 13],
   noteOwn: [null, 52], noteOther: [null, 41],
 };

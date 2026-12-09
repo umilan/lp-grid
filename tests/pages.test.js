@@ -41,8 +41,9 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
     ok(`${lay} KEYS: octave keys ${lay === 'mini' ? 'beside the keyboard' : 'not needed (arrow buttons)'}`, await p.evaluate(([l]) => { T.go(l, 3, false, 0); return (T.d(6, 0).tone === 'octkey') === (l === 'mini'); }, [lay]));
     ok(`${lay} KEYS: a key plays its note`, await p.evaluate(l => { T.go(l, 3, false, 1); audio(); let n = null; const o = window.voice; window.voice = (ti, note, ...a) => { n = note; return o(ti, note, ...a); }; T.tap(7, 0); window.voice = o; return n === keysNote(7, 0); }, lay));
     // MIX
-    ok(`${lay} MIX: MUTE and SOLO rows`, await p.evaluate(l => { T.go(l, 4, false); return T.lab(6, 0) === 'MUTE' && T.lab(7, 0) === 'SOLO'; }, lay));
-    ok(`${lay} MIX: a fader tap sets the volume`, await p.evaluate(([l, top]) => { T.go(l, 4, false); T.tap(5, 2); return S.tracks[2].vol === 0; }, [lay, top]));
+    ok(`${lay} MIX: SOLO on row ${top + 1}, MUTE at the bottom`, await p.evaluate(([l, top]) => { T.go(l, 4, false); return T.lab(top, 0) === 'SOLO' && T.lab(7, 0) === 'MUTE' && /^VOL/.test(T.lab(6, 0)); }, [lay, top]));
+    ok(`${lay} MIX: a fader tap sets the volume`, await p.evaluate(([l, top]) => { T.go(l, 4, false); T.tap(6, 2); const lo = S.tracks[2].vol === 0; T.tap(top + 1, 2); return lo && S.tracks[2].vol === 5; }, [lay, top]));
+    ok(`${lay} MIX: SOLO tap solos the track`, await p.evaluate(([l, top]) => { T.go(l, 4, false); T.tap(top, 3); const ok = S.tracks[3].solo && !S.tracks[0].solo; T.tap(top, 3); return ok && !S.tracks[3].solo; }, [lay, top]));
     ok(`${lay} MIX meters: 8 levels over the rows on show`, await p.evaluate(([l, top]) => { T.go(l, 4, true); meterLvl.fill(0); meterLvl[0] = 8; render(); const n = pads.filter((row, r) => r >= top && /meter/.test(row[0].className)).length; meterLvl.fill(0); return n === 8 - top; }, [lay, top]));
     // PROJECTS / SETTINGS / CLICK
     ok(`${lay} PROJECTS: slot 1 top-left of what's on show`, await p.evaluate(([l, top]) => { T.go(l, 3, false); openProjects('load'); projBank = 0; const r = projSlotAt(top, 0) === 0 && projSlotAt(top - 1, 0) === (top ? -1 : projSlotAt(top - 1, 0)); closeOverlays(true); return r; }, [lay, top]));

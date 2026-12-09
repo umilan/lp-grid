@@ -21,10 +21,10 @@
     --mute-off-ink: #4a3d00;
     --mute-on: #f2c200;
     --mute-on-ink: #2a2200;
-    --solo-off: #b9d4f5;
-    --solo-off-ink: #0d2a52;
-    --solo-on: #1f6fe5;
-    --solo-on-ink: #ffffff;
+    --solo-off: #595900;
+    --solo-off-ink: #f2eec0;
+    --solo-on: #ffe600;
+    --solo-on-ink: #000000;
     --note-own: rgba(215, 123, 209, .75);   /* selected track's notes on KEYS */
     --note-other: rgba(31, 111, 229, .5);   /* other tracks' notes on KEYS */
     --arm-off: #f4b9b5;
