@@ -51,6 +51,12 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
     ok(`${lay} MIX: hold SOLO = mute all other tracks (again = unmute)`, await p.evaluate(async ([l, top]) => { T.go(l, 4, false); S.tracks.forEach(x => { x.mute = false; x.solo = false; });
       const hold = async () => { padDown(top, 2); await new Promise(r => setTimeout(r, 550)); padUp(top, 2); };
       await hold(); const m = S.tracks.every((x, j) => j === 2 ? !x.mute && !x.solo : x.mute); await hold(); const u = S.tracks.every(x => !x.mute && !x.solo); return m && u; }, [lay, top]));
+    ok(`${lay} MIX: hold several SOLOs = mute all but those; hold one + tap another = solo both`, await p.evaluate(async ([l, top]) => { T.go(l, 4, false); S.tracks.forEach(x => { x.mute = false; x.solo = false; });
+      padDown(top, 2); padDown(top, 5); await new Promise(r => setTimeout(r, 550)); padUp(top, 2); padUp(top, 5);
+      const m = S.tracks.every((x, j) => (j === 2 || j === 5) ? !x.mute : x.mute);
+      S.tracks.forEach(x => { x.mute = false; x.solo = false; });
+      padDown(top, 1); await new Promise(r => setTimeout(r, 100)); T.tap(top, 4); await new Promise(r => setTimeout(r, 500)); padUp(top, 1);
+      const sol = S.tracks.every((x, j) => x.solo === (j === 1 || j === 4)) && S.tracks.every(x => !x.mute); S.tracks.forEach(x => { x.solo = false; }); applyMix(); return m && sol; }, [lay, top]));
     ok(`${lay} MIX meters: a tap is an invisible fader (bottom = lowest, top = highest)`, await p.evaluate(([l, top]) => { T.go(l, 4, true); T.tap(7, 4); const lo = S.tracks[4].vol === 0; T.tap(top, 4); const hi = S.tracks[4].vol === 5; return lo && hi && !S.tracks[4].mute && !S.tracks[4].solo; }, [lay, top]));
     ok(`${lay} MIX meters: 8 levels over the rows on show`, await p.evaluate(([l, top]) => { T.go(l, 4, true); meterLvl.fill(0); meterLvl[0] = 8; render(); const n = pads.filter((row, r) => r >= top && /meter/.test(row[0].className)).length; meterLvl.fill(0); return n === 8 - top; }, [lay, top]));
     // PROJECTS / SETTINGS / CLICK

@@ -508,7 +508,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.47';
+const APP_VERSION = 'v3.48';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -2529,6 +2529,23 @@ const padTop = () => (LY().topRow && !miniView.up ? LY().topRow : 0); // first p
 // something off blinks between its colour and the active colour
 const ON_TONES = new Set(['sel', 'stepon', 'light', 'playhead', 'hot']);
 const blinkTone = state => selBlink ? (ON_TONES.has(state) ? 'hilite' : 'sel') : state;
+// MIX SOLO pads, as one gesture (first SOLO down → last SOLO up):
+//   tap one = solo it alone (again = solo off) · hold one or tap several while holding = several solos (as before)
+//   hold one or more, every pad ≥ 0.5 s = mute every other track (again = unmute them)
+let soloGest = null;
+function soloGesture(g) {
+  const ids = [...g.set], names = ids.map(j => labelOf(trackButtons[j]).replace(/\n/g, ' ')).join(', ');
+  if (!g.quick) { // all held: mute the rest
+    const others = S.tracks.filter((x, j) => !g.set.has(j)), all = others.length && others.every(x => x.mute);
+    others.forEach(x => { x.mute = !all; }); ids.forEach(j => { S.tracks[j].mute = false; }); S.tracks.forEach(x => { x.solo = false; });
+    say(all ? 'Other tracks unmuted' : `All tracks muted except ${names}`);
+  } else if (ids.length === 1) { // a tap: this track alone, or off if it was the only solo
+    const c = ids[0], t = S.tracks[c];
+    if (t.solo && !S.tracks.some((x, j) => j !== c && x.solo)) t.solo = false; else S.tracks.forEach((x, j) => { x.solo = j === c; });
+    say(t.solo ? `Solo · ${names}` : 'Solo off');
+  } else { S.tracks.forEach((x, j) => { x.solo = g.set.has(j); }); say(`Solo · ${names}`); } // held + tapped: those solo
+  applyMix(); render();
+}
 /* ---------- PAGES: the five sections, each with how its pads look (desc) and what a press does (down) ----------
    desc(r, c, tr) returns { label, tone, … } for pad r, c; down(r, c, tr, info, id, d) handles a press (info: the
    held pad, for padUp: v = voice, rec = recording, hold / onTap). tr = the selected track. Pages laid over these
@@ -3063,26 +3080,15 @@ const PAGES = [
       }
       const t = S.tracks[c], name = labelOf(trackButtons[c]);
       if (r === 7) { t.mute = !t.mute; say(`${name} ${t.mute ? 'muted' : 'unmuted'}${anySoloed() ? ' · takes effect when solo is off' : ''}`); }
-      else if (r === soloRow()) { // SOLO is exclusive; hold one SOLO and tap others to solo several
-        const sayS = () => { const n = S.tracks.filter(x => x.solo); say(n.length ? `Solo · ${S.tracks.map((x, j) => x.solo ? labelOf(trackButtons[j]) : null).filter(Boolean).join(', ')}` : 'Solo off'); };
-        const others = [...held.entries()].filter(([id]) => id !== r * 8 + c && Math.floor(id / 8) === r);
-        if (others.length) { // held SOLOs + this one = several solos
-          others.forEach(([id, inf]) => { inf.soloUsed = true; S.tracks[id % 8].solo = true; });
-          info.soloUsed = true; t.solo = !t.solo; sayS();
-        } else { // a plain tap (on release): this track alone, or off if it was the only solo
-          info.hold = 0; const t0 = performance.now();
-          info.onTap = () => {
-            if (info.soloUsed) return;
-            if (performance.now() - t0 >= 500) { // a hold (no other SOLO tapped): mute every other track instead (again = unmute them)
-              const others = S.tracks.filter((x, j) => j !== c), all = others.every(x => x.mute);
-              others.forEach(x => { x.mute = !all; }); t.mute = false; S.tracks.forEach(x => { x.solo = false; });
-              applyMix(); say(all ? 'Other tracks unmuted' : `All tracks muted except ${labelOf(trackButtons[c]).replace(/\n/g, ' ')}`); render(); return;
-            }
-            if (t.solo && !S.tracks.some((x, j) => j !== c && x.solo)) t.solo = false;
-            else S.tracks.forEach((x, j) => { x.solo = j === c; });
-            applyMix(); sayS(); render();
-          };
-        }
+      else if (r === soloRow()) { // SOLO: one gesture from the first SOLO pressed until the last is let go (soloGesture)
+        const g = soloGest ||= { set: new Set(), quick: false };
+        g.set.add(c); info.hold = 0; const t0 = performance.now();
+        info.onTap = () => { // on release
+          if (performance.now() - t0 < 500) g.quick = true;
+          if ([...held.keys()].some(k => Math.floor(k / 8) === r)) return; // other SOLO pads still held: the gesture goes on
+          soloGest = null; soloGesture(g);
+        };
+        return;
       }
       else if (mods.clear) { clearAuto(c, a => a.k === 'vol', 'Volume'); return; }
       else if (mixLvl(r) < 0) return;

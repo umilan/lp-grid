@@ -113,3 +113,6 @@ gestures.md: Cmd+S / Ctrl+S = quickSave. keytones.md: the host forwards it as kt
 
 ## [2026-12-09] ingest | Hold SOLO = mute others (v3.47)
 pages.md: holding a SOLO pad alone (≥ 0.5 s) mutes every other track (again = unmute) and clears solos.
+
+## [2026-12-09] ingest | Hold several SOLOs (v3.48)
+pages.md: SOLO presses form one gesture; all held ≥ 0.5 s = mute all but the held tracks; any quick tap in it = solo those tracks.
