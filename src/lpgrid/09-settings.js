@@ -231,7 +231,7 @@ function currentTokens() {
   const colOf = css => { const e = document.createElement('i'); e.style.color = css; edProbeBox.append(e); const c = getComputedStyle(e).color; e.remove(); return rgbaOf(c); };
   // the colours as they really show (some come from the shared Novation colours: yellow MUTE, blue SOLO \u2026)
   const SHOWN = { kit: 'btn pad kit', xy: 'btn pad xy', step: 'btn pad step', stepon: 'btn pad stepon', seqHead: 'btn pad seqhead', stepSel: 'btn pad stepsel', stepOut: 'btn pad stepout', clipempty: 'btn pad clipempty', clipoff: 'btn pad clipoff',
-    tab: 'btn pad tab', tabOn: 'btn pad tabon', mute: 'btn pad muteoff', muteOn: 'btn pad muteon', solo: 'btn pad solooff', soloOn: 'btn pad soloon', dim: 'btn pad dim', allKey: 'btn pad allkey', copied: 'btn pad copied', recDim: 'btn pad recwait' };
+    tab: 'btn pad tab', tabOn: 'btn pad tabon', mute: 'btn pad muteoff', muteOn: 'btn pad muteon', solo: 'btn pad solooff', soloOn: 'btn pad soloon', dim: 'btn pad dim', allKey: 'btn pad allkey', trackEmpty: 'btn track noclips', copied: 'btn pad copied', recDim: 'btn pad recwait' };
   Object.entries(SHOWN).forEach(([k, cls]) => { look[k] = probe(cls); });
   look.queued = probe('btn pad queued', null, 'color'); // (its blink colour)
   look.detected = colOf('var(--kt-det, #e8221b)');

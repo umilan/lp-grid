@@ -47,6 +47,10 @@ const PROJECT_UPGRADES = [
   [3, 'v2.85: time sliders run shortest \u2192 longest from the bottom', p => flipOldRates(p)],
   [4, 'v3.31: MIDI input slots are M1\u2013M4 (were LP, TRIG IO, 8PAD, EXT KEYS)', p => p.tracks.forEach(d => {
     const m = { lp: 'm1', trig: 'm2', pad8: 'm3', keys: 'm4' }; if (d && m[d.input]) d.input = m[d.input]; })],
+  [5, 'v3.50: slice play is two switches, GATE and SLICE ONLY (was one of TO END / GATE / SLICE ONLY)', p => p.tracks.forEach(d => {
+    if (!d || d.sliceMode === undefined) return;
+    if (d.sliceMode === 'gate') { d.gate = true; d.sliceOnly = false; } else if (d.sliceMode === 'end') d.sliceOnly = false;
+    delete d.sliceMode; })],
 ];
 const PROJECT_VERSION = PROJECT_UPGRADES[PROJECT_UPGRADES.length - 1][0];
 function makeProject(spec) {

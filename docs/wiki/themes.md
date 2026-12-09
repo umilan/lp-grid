@@ -2,7 +2,7 @@
 title: Themes
 summary: Theme colours, the editor, LED colours, sections, export.
 sources: [src/lpgrid/08-render.js (THEME_COLOURS, TOKEN_ROLES), src/lpgrid/09-settings.js]
-updated: v3.30
+updated: v3.50
 ---
 
 # Themes
@@ -16,6 +16,10 @@ Editor (Settings > Colours > Edit; ← back, a tab tap or typing a filter leaves
 mark the nearest) or RGB; ↺ = follow its base again; **Export** copies the theme as JSON. Sections:
 the main colours, followers, **Sequencer**, **Flashing states** (DUP yellow, queued, REC waiting, detected
 notes), **LP Mini top row** (one colour per action button).
+
+**Tracks without clips (1–8)** (`trackEmpty`, follows Dimmed until set): track buttons 1–8 of a track with no clip
+holding notes or automation (`trackHasClips`) get this colour (class `noclips`, CSS `--track-empty`; the LED too);
+the selected track keeps Side buttons active.
 
 Optional colours (played note, playhead, column) can be switched off. Custom themes are stored in
 `lpgrid-prefs` (`customTheme`).

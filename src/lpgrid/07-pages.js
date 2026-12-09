@@ -502,9 +502,9 @@ const PAGES = [
         const K = KIT();
         if (r === K.rpt) return { label: RPT_LABELS[c] === 'OFF' ? 'REPEAT\nOFF' : RPT_LABELS[c], tone: (tr.rpt || 0) === c ? (c ? 'sel' : 'alldim') : 'white' };
         if (r === 4 && c === K.side) return { label: 'LATCH', tone: tr.latch ? 'sel' : 'white' };
-        if (isLoopTrack(tr) && c === 0 && r >= 2 && r <= 4) { // how a slice plays (one of three)
-          const m = SLICE_MODES[r - 2];
-          return { label: m.label, tone: (tr.sliceMode || 'slice') === m.id ? 'sel' : 'white' };
+        if (isLoopTrack(tr) && c === 0 && r >= 2 && r <= 4) { // how a slice plays: GATE, SLICE ONLY (two switches)
+          const m = SLICE_SW[r - 3];
+          return m ? { label: m.label, tone: m.on(tr) ? 'sel' : 'white' } : { tone: 'off' };
         }
         if (r === 3 && c === K.side) return { label: 'FULL\nVEL', tone: tr.fullVel ? 'sel' : 'white' };
         if (r >= 6 && isLoopTrack(tr)) return sliceKeyDesc(tr, r, c); // loop: slice pads instead of the keyboard
@@ -525,9 +525,9 @@ const PAGES = [
         const K = KIT();
         if (r === K.rpt) { setRpt(tr, c); say(c ? `REPEAT ${RPT_LABELS[c]} \u00b7 hold a pad to repeat it` : 'REPEAT off'); return; }
         if (isLoopTrack(tr) && c === 0 && r >= 2 && r <= 4) {
-          const m = SLICE_MODES[r - 2];
-          commit(); tr.sliceMode = m.id; tr.chop = true;
-          say(`Slices play ${m.say}`);
+          const m = SLICE_SW[r - 3]; if (!m) return;
+          commit(); m.set(tr, !m.on(tr)); tr.chop = true;
+          say(`${m.label.replace('\n', ' ')} ${m.on(tr) ? 'on' : 'off'} \u00b7 ${sliceSay(tr)}`);
           return;
         }
         if (r === 4 && c === K.side) { setLatch(tr, !tr.latch); say(`LATCH ${tr.latch ? 'on' : 'off'}`); return; }

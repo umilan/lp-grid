@@ -17,7 +17,7 @@ const server = http.createServer((q, s) => { const f = path.join(ROOT, q.url.spl
     const base = JSON.parse(DEMOS[2].data); // HOUSE: clips on every track
     const PAGES_TO_TRY = [[0, false], [0, true], [1, false], [1, true], [2, false], [2, true], [3, false], [3, true], [4, false]];
     const snap = () => JSON.stringify([activeMode, page2, curTrack, xyPad, settings, appSettings, projPage, midiPage, S.bpm, S.oct, S.transpose,
-      S.tracks.map(t => [t.preset, t.L, t.fxOn, t.fxP, t.fxFocus, t.clips, t.active, t.stopped, t.queued, t.sel, t.split, t.kitSel, t.mute, t.solo, t.vol, t.loop, t.lp, t.arp, t.latch, t.rpt, t.chop, t.slices, t.sliceMode, t.fullVel, t.seqOne, t.last])]);
+      S.tracks.map(t => [t.preset, t.L, t.fxOn, t.fxP, t.fxFocus, t.clips, t.active, t.stopped, t.queued, t.sel, t.split, t.kitSel, t.mute, t.solo, t.vol, t.loop, t.lp, t.arp, t.latch, t.rpt, t.chop, t.slices, t.gate, t.sliceOnly, t.fullVel, t.seqOne, t.last])]);
     const descAll = () => { const o = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const d = padDesc(r, c); o.push((d.label || '') + '|' + d.tone + (d.faded ? 'f' : '') + (d.hl ? 'h' : '') + (d.multi ? 'm' : '')); } return o.join(','); };
     const res = [];
     for (const lay of ['pro', 'mini']) {

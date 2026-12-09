@@ -186,7 +186,7 @@ function voiceSynth(ti, note, t, vel = 1) {
   const lt = S.tracks[ti];
   if (lt.loop >= 0 && loopSlots[lt.loop]) { if (lt.chop) { // a slice loops for as long as its note is held
       const src = startSlice(lt, ti, t, sliceOf(note, sliceCount(lt)));
-      if ((lt.sliceMode || 'slice') !== 'gate') return SILENT; // TO END / SLICE ONLY play out whatever you do; only GATE stops on release
+      if (!lt.gate) return SILENT; // GATE off: the slice plays out whatever you do; on: it stops when you let go
       return { stop(t2) { if (src && lt._loopSrc === src) { try { src.stop(Math.max(t2, t)); } catch (e) {} lt._loopSrc = null; } } };
     }
     startLoop(lt, ti, t); return SILENT; } // any note launches the loop from its start

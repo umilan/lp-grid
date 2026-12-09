@@ -119,3 +119,6 @@ pages.md: SOLO presses form one gesture; all held ≥ 0.5 s = mute all but the h
 
 ## [2026-12-09] ingest | Loop slice pads on the bottom rows (v3.49)
 pages.md: loop tracks show 16 slice pads (2 bottom rows × 8) instead of the piano keyboard on SND, CLIPS and KEYS; CHOP moves to row 6 on SND; up to 16 slices. testing.md: golden b35692d878500317.
+
+## [2026-12-09] ingest | Dim tracks without clips · GATE / SLICE ONLY switches (v3.50)
+themes.md: new colour *Tracks without clips (1–8)* (`trackEmpty`, follows Dimmed) for track buttons of tracks with no clips. pages.md: loop slice play is two switches, GATE and SLICE ONLY (TO END removed = both off). projects.md: PROJECT_UPGRADES v5 (`sliceMode` → `gate` + `sliceOnly`). testing.md: golden c7599145b89a4654.

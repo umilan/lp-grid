@@ -127,11 +127,13 @@ const fretNote = (r, c) => 12 * (S.oct + 1) + 5 * (7 - r) + c;
 // with LATCH and FULL VEL beside them · rows 7\u20138 = one-octave keyboard
 // the same layout for an audio loop: the 12 pads play its slices (CHOP), pads past the last slice are dark
 const kitKeys = () => { const tr = S.tracks[curTrack]; return activeMode === 3 && !page2 && ((tr.split && !!tr.kitName) || isLoopTrack(tr)); };
-const SLICE_MODES = [ // rows top \u2192 bottom, left of the slice pads
-  { id: 'end', label: 'TO\nEND', say: 'to the end of the loop' },
-  { id: 'gate', label: 'GATE', say: 'on through the loop only while you hold the pad' },
-  { id: 'slice', label: 'SLICE\nONLY', say: 'their whole chopped part once, even if you let go' },
+// how a slice plays: two switches left of the slice pads (rows 3 and 4). Both off = from the slice to the end of the loop.
+// GATE: only while you hold the pad (on through the loop) · SLICE ONLY: just its own chopped part (default on)
+const SLICE_SW = [
+  { k: 'gate', label: 'GATE', on: tr => !!tr.gate, set: (tr, v) => { tr.gate = v; } },
+  { k: 'sliceOnly', label: 'SLICE\nONLY', on: tr => tr.sliceOnly !== false, set: (tr, v) => { tr.sliceOnly = v; } },
 ];
+const sliceSay = tr => `Slices play ${tr.sliceOnly !== false ? 'their own chopped part' : 'on to the end of the loop'}${tr.gate ? ' while you hold the pad' : ', even if you let go'}`;
 const drumPadNote = k => { const tr = S.tracks[curTrack]; return isLoopTrack(tr) ? (k < sliceCount(tr) ? sliceNote(k) : null) : kitBase() + k; };
 const kitBase = () => 12 * (S.oct + 2);
 // sections with an empty row between them: REPEAT (top) \u00b7 drum pads in the middle, LATCH / FULL VEL on the right
@@ -268,7 +270,7 @@ function projectState() {
   return {
     v: PROJECT_VERSION, bpm: S.bpm, swing: S.swing, clickSnd: S.clickSnd, clickVel: S.clickVel, oct: S.oct, transpose: S.transpose,
     tracks: S.tracks.map(t => ({ preset: t.preset, L: t.L, fxOn: t.fxOn, fxP: t.fxP, fxFocus: t.fxFocus, lp: t.lp, clips: t.clips,
-      active: t.active, stopped: t.stopped, arp: t.arp, latch: t.latch, rpt: t.rpt, sliceMode: t.sliceMode, fullVel: t.fullVel, chop: t.chop, slices: t.slices, split: t.split, kit: t.kit, kitName: t.kitName, kitSel: t.kitSel, mute: t.mute, solo: t.solo, vol: t.vol, last: t.last, loop: t.loop })),
+      active: t.active, stopped: t.stopped, arp: t.arp, latch: t.latch, rpt: t.rpt, gate: t.gate, sliceOnly: t.sliceOnly, fullVel: t.fullVel, chop: t.chop, slices: t.slices, split: t.split, kit: t.kit, kitName: t.kitName, kitSel: t.kitSel, mute: t.mute, solo: t.solo, vol: t.vol, last: t.last, loop: t.loop })),
   };
 }
 function applyProject(p) {
@@ -618,11 +620,10 @@ function startSlice(tr, i, t, k) {
   src.buffer = buf;
   src.playbackRate.value = region / (steps * stepDur()); // stays in time with the tempo
   src.connect(busIn(i));
-  // slice play modes (KEYS page, loop tracks): SLICE ONLY = the whole slice once, to its end (default) \u00b7
-  // GATE = from this slice on through the loop, only while held \u00b7 TO END = from this slice to the end of the loop
-  const mode = tr.sliceMode || 'slice';
-  if (mode === 'gate') { src.loop = true; src.loopStart = 0; src.loopEnd = region * N; src.start(t, region * k); }
-  else if (mode === 'slice') src.start(t, region * k, region);
+  // slice play switches (KEYS page, loop tracks): SLICE ONLY = just this slice (default) · off = on to the end of the loop
+  // GATE = only while held (with SLICE ONLY off it runs on through the loop, wrapping round)
+  if (tr.sliceOnly !== false) src.start(t, region * k, region);
+  else if (tr.gate) { src.loop = true; src.loopStart = 0; src.loopEnd = region * N; src.start(t, region * k); }
   else src.start(t, region * k);
   tr._loopSrc = src;
   flashTrack(i, t, !seqVoice);
