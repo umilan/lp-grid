@@ -98,3 +98,6 @@ pages.md: the step editor shows the playhead on empty clips and empty slots whil
 
 ## [2026-12-09] ingest | Silent step taps (v3.42)
 pages.md: a step pad tap no longer previews the note.
+
+## [2026-12-09] ingest | Current note flashes like FX edit (v3.43)
+pages.md: the step editor's current note flashes selpage (as the edited effect on FX) instead of blinkTone, which was invisible where Active ≈ the white keys.

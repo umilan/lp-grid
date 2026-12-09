@@ -347,9 +347,9 @@ const PAGES = [
       const n = pianoNote(r - L.kbStart, c, L.pairs, L.base); // one-octave keyboard at the bottom
       if (n === null) return { tone: 'gap' };
       const base = (r - L.kbStart) % 2 === 0 ? 'dark' : 'keywhite';
-      if (oneNoteOn(tr)) return { label: noteName(n), tone: sameNote(tr, n) ? blinkTone('sel') : base }; // the note being shown blinks
+      if (oneNoteOn(tr)) return { label: noteName(n), tone: sameNote(tr, n) ? (selBlink ? 'selpage' : 'sel') : base }; // the note being shown flashes (as the edited effect on FX)
       const inStep = cl && tr.sel >= 0 && cl.notes.some(x => x.s === tr.sel && x.n === n);
-      return { label: noteName(n), tone: inStep ? 'sel' : n === tr.last ? blinkTone(base) : base }; // the note a step tap writes blinks (like other active items)
+      return { label: noteName(n), tone: inStep ? 'sel' : n === tr.last && selBlink ? 'selpage' : base }; // the note a step tap writes flashes like the edited effect on FX
     },
     down(r, c, tr, info, id, d) {
       if (!page2 || r < 2) {
