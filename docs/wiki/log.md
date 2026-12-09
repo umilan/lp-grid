@@ -104,3 +104,6 @@ pages.md: the step editor's current note flashes selpage (as the edited effect o
 
 ## [2026-12-09] ingest | Current note: active + flash (v3.44)
 pages.md: the step editor's current note alternates Active and selpage (it is the active note). testing.md: golden abf3d46d638bc15a.
+
+## [2026-12-09] ingest | Active scene flashes (v3.45)
+pages.md: sceneDesc flashes sel ↔ selpage for the active scene.

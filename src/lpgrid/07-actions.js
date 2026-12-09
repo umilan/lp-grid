@@ -948,7 +948,7 @@ function sceneDesc(c) {
   const used = S.tracks.some(t => t.clips[c]);
   if (S.tracks.some(t => t.queued === c)) return { label: `SCENE ${c + 1}`, tone: 'queued' };
   const on = used && S.tracks.every(t => t.clips[c] ? t.active === c && trackPlaying(t) : !trackPlaying(t));
-  return { label: `SCENE ${c + 1}`, tone: on ? 'sel' : used ? 'white' : 'dim' };
+  return { label: `SCENE ${c + 1}`, tone: on ? (selBlink ? 'selpage' : 'sel') : used ? 'white' : 'dim' }; // the active scene flashes like the current note / edited effect
 }
 // one clip slot on the CLIPS page (or the step editor's preview rows)
 function clipSlotDesc(r, c) {

@@ -1,5 +1,5 @@
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.44';
+const APP_VERSION = 'v3.45';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
