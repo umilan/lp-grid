@@ -527,7 +527,13 @@ const PAGES = [
       return { label: r === 6 ? `VOL${dot}\n${Math.round(VOL[0] * 100)}` : `${Math.round(VOL[lv] * 100)}`, tone: lv <= t.vol ? 'sel' : 'white', faded: anySoloed() ? !t.solo : t.mute };
     },
     down(r, c, tr, info, id, d) {
-      if (page2) { selectTrack(c); say(`${labelOf(trackButtons[c]).replace(/\n/g, ' ')} \u00b7 meters (MIX again: faders)`); return; } // meters: a tap picks the track
+      if (page2) { // meters: invisible faders over the whole column (bottom row = lowest volume); no MUTE / SOLO here
+        const t = S.tracks[c], lv = fadeLvl(r, 7, 5);
+        if (lv < 0) return;
+        if (mods.clear) { clearAuto(c, a => a.k === 'vol', 'Volume'); return; }
+        commit(); t.vol = lv; recordAuto(c, { k: 'vol', v: t.vol }); applyMix();
+        say(`${labelOf(trackButtons[c]).replace(/\n/g, ' ')} volume ${volPct(t)}% (MIX again: faders)`); return;
+      }
       const t = S.tracks[c], name = labelOf(trackButtons[c]);
       if (r === 7) { t.mute = !t.mute; say(`${name} ${t.mute ? 'muted' : 'unmuted'}${anySoloed() ? ' · takes effect when solo is off' : ''}`); }
       else if (r === soloRow()) { // SOLO is exclusive; hold one SOLO and tap others to solo several

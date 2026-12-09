@@ -71,3 +71,6 @@ pages.md: SOLO row on top (dim yellow, bright yellow on), faders below, MUTE at 
 
 ## [2026-12-09] ingest | Live playing through MUTE / SOLO (v3.33)
 pages.md: MUTE and SOLO gate only sequenced notes (bus[i].seq, seqVoice in the sequencer); live notes from pads and MIDI keys always sound and flash.
+
+## [2026-12-09] ingest | Invisible faders on the meters page (v3.34)
+pages.md: MIX page 2 (meters): a tap sets that track's volume (fadeLvl over the column); it no longer selects the track.

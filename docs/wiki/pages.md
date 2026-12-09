@@ -2,7 +2,7 @@
 title: Pages
 summary: The five sections (FX, SND, CLIPS, KEYS, MIX), their second pages and the pages laid over them.
 sources: [src/lpgrid/07-pages.js, src/lpgrid/07-actions.js, src/lpgrid/08-render.js]
-updated: v3.33
+updated: v3.34
 ---
 
 # Pages
@@ -17,7 +17,7 @@ second page (`mainPage2`). In code every section is one object in `PAGES` (`src/
 | **SND** | pick sound: tabs on the top row (KITS, BASS, SYNTH, PADS, REAL, HITS, FX, LOOPS), 32 slots per tab (all tabs, KITS included, use the same pad colour), a small keyboard with ALL (loop tracks: CHOP + slices) | edit sound: ATTACK, DECAY (top = HOLD), CUTOFF, HIGH PASS, RESONANCE, GAIN, VOLUME, GLIDE (+ MONO/POLY above) |
 | **CLIPS** | clip slots (rows 2–5), scenes 1–4 + STOP ALL, keyboard; optional STOP row | step editor: 2 preview rows, steps (16/32 pads; 2 steps per pad past 32), keyboard; kit tracks: ONE NOTE |
 | **KEYS** | piano keyboard (4 octaves); kit / loop tracks: REPEAT row, 12 drum or slice pads, LATCH / FULL VEL, one-octave keyboard | fret layout (fourths) |
-| **MIX** | SOLO on the top pad row (dim yellow, bright when on; exclusive — hold one + tap others for several), faders below it (`mixLvl`), MUTE at the bottom. MUTE / SOLO silence the sequencer only (`bus[i].seq` gate); what you play live — pads, MIDI keys, ARP / REPEAT — always sounds | live level meters per track (−48…0 dB, peak hold) |
+| **MIX** | SOLO on the top pad row (dim yellow, bright when on; exclusive — hold one + tap others for several), faders below it (`mixLvl`), MUTE at the bottom. MUTE / SOLO silence the sequencer only (`bus[i].seq` gate); what you play live — pads, MIDI keys, ARP / REPEAT — always sounds | live level meters per track (−48…0 dB, peak hold); each column is also an invisible volume fader (bottom row = lowest, top = highest; CLEAR + tap clears its volume automation); no MUTE / SOLO here |
 
 ## Pages laid over the sections
 In order (first match wins, `OVERLAY_PAGES`): **MIDI** (opens on ARP & LATCH per track; MIDI again = input routing: per track, rows M1–M4 = MIDI input slots (● = a device is connected; the slot's source picked in Settings > MIDI shows on a second line), then CLIPS, AUTO KBD, MUTE),
