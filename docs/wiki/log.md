@@ -74,3 +74,6 @@ pages.md: MUTE and SOLO gate only sequenced notes (bus[i].seq, seqVoice in the s
 
 ## [2026-12-09] ingest | Invisible faders on the meters page (v3.34)
 pages.md: MIX page 2 (meters): a tap sets that track's volume (fadeLvl over the column); it no longer selects the track.
+
+## [2026-12-09] ingest | TRACK PAGES climb the right column (v3.35)
+settings.md, gestures.md: a repeated track tap goes KEYS → CLIPS → SND → FX → KEYS, the four page buttons from the bottom up (trackPageOrder reads their on-screen position).

@@ -2,7 +2,7 @@
 title: Settings
 summary: Grid settings (pads) and the Settings panel, with defaults.
 sources: [src/lpgrid/02-state.js (PREFS), src/lpgrid/markup.html, src/lpgrid/09-settings.js]
-updated: v3.31
+updated: v3.35
 ---
 
 # Settings
@@ -20,7 +20,7 @@ panel with LP GRID / KEYTONES / AUDIO / MIDI tabs and a filter box at the top). 
 | REC WAITS | on | REC while stopped waits for your first note |
 | CLOCK OUT / CLOCK IN | off | MIDI clock |
 | STOP ROW | off | CLIPS: a STOP pad per track |
-| TRACK PAGES | off | track tap cycles KEYS → SND → FX; hold = other subpage |
+| TRACK PAGES | off | track tap climbs the right column from the bottom: KEYS → CLIPS → SND → FX (`trackPageOrder`, by button position); hold = other subpage |
 | SMOOTH OFF / LOW / MID / HIGH | MID | XY pad smoothing |
 | SAVE AS TEMPLATE / DEFAULT TEMPLATE | — | new-project template |
 | KEEP SND SETTINGS | off | keep SND sliders when picking another sound |

@@ -51,10 +51,16 @@ function octKey(r, c) {
   else if (activeMode === 1 && !page2) kb = !isLoopTrack(tr);          // SND keyboard
   return kb ? (c === 0 ? -1 : 1) : 0;
 }
-// TRACK PAGES (grid settings): a track tap opens KEYS; tapping the same track again goes on to SND, then FX, then KEYS again
+// TRACK PAGES (grid settings): a track tap opens the lowest of the four page buttons on the right (KEYS); tapping the
+// same track again climbs that column \u2014 KEYS \u2192 CLIPS \u2192 SND \u2192 FX \u2014 then starts at the bottom again.
+// The order is read from where the buttons sit, so it follows the right column if a layout moves them.
+function trackPageOrder() {
+  const y = i => { const b = modeButtons[i], rc = b && b.getBoundingClientRect(); return rc && rc.height ? rc.top : (b && b._row) || 0; };
+  return [0, 1, 2, 3].sort((a, b) => y(b) - y(a)); // bottom first
+}
 function trackPage(same) {
-  const onPage = !(onOverlay() || xyPad);
-  const next = same && onPage ? ({ 3: 1, 1: 0 })[activeMode] ?? 3 : 3;
+  const onPage = !(onOverlay() || xyPad), order = trackPageOrder(), at = order.indexOf(activeMode);
+  const next = same && onPage && at >= 0 ? order[(at + 1) % order.length] : order[0];
   closeOverlays(true);
   activeMode = next; page2 = mainPage2(next);
   releaseAll(); render(); say(`${labelOf(trackButtons[curTrack]).replace(/\n/g, ' ')} \u00b7 ${MODES[next]}`);

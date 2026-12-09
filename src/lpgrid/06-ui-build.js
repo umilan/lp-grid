@@ -439,7 +439,7 @@ for (let r = 0; r < 10; r++) {
         if (secondTap(b)) return renameLater(b);
         pickSection(i);
       });
-      modeButtons[i] = b;
+      modeButtons[i] = b; b._row = r;
     } else {
       const pr = r - 1, pc = c;
       b.className = 'btn pad';

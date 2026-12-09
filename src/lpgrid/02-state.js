@@ -358,7 +358,7 @@ const PREFS = [
   { key: 'clockOut', label: 'CLOCK\nOUT', name: 'MIDI clock out' },
   { key: 'clockIn', label: 'CLOCK\nIN', name: 'MIDI clock in (follow an external tempo)' },
   { key: 'stopRow', label: 'STOP\nROW', name: 'CLIPS page: a STOP pad per track under the clip slots' },
-  { key: 'trackPages', label: 'TRACK\nPAGES', name: 'Tapping a track opens KEYS, again SND, again FX; holding it switches the page to its other subpage' },
+  { key: 'trackPages', label: 'TRACK\nPAGES', name: 'Tapping a track opens KEYS, then climbs the right column: CLIPS, SND, FX; holding it switches the page to its other subpage' },
   // row 2: XY pad smoothing as a 4-step slider (0 = off)
   { key: 'smoothLvl', value: 0, label: 'SMOOTH\nOFF', name: 'XY smoothing off' },
   { key: 'smoothLvl', value: 1, label: 'LOW', name: 'XY smoothing low' },
