@@ -602,7 +602,7 @@ const sliceOf = (n, N = 8) => ((Math.floor(n / 12) * 7 + WHITE_IDX[((n % 12) + 1
 // 8 per row in reading order (slices 1\u20138, 9\u201316). SND: CHOP sits above them (row 6, first column).
 const sliceRow0 = () => 6;
 const isChopPad = (r, c) => r === 5 && c === 0;
-const slicePad = (r, c) => r >= 6 && r <= 7 && c >= 0 && c < 8 ? (r - 6) * 8 + c : null;
+const slicePad = (r, c) => r >= 6 && r <= 7 && c >= 0 && c < 8 ? (7 - r) * 8 + c : null;
 const sliceKeyNote = (tr, r, c) => { const k = slicePad(r, c); return k !== null && k < sliceCount(tr) ? sliceNote(k) : null; };
 function sliceKeyDesc(tr, r, c) {
   const k = slicePad(r, c);

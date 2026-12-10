@@ -125,3 +125,6 @@ themes.md: new colour *Tracks without clips (1–8)* (`trackEmpty`, follows Dimm
 
 ## [2026-12-09] ingest | Loops chop into 16 slices by default (v3.51)
 pages.md: `sliceCount` default 16 (was 8), so every slice pad of the two bottom rows plays. testing.md: golden 26a27da74a9cd6ff.
+
+## [2026-12-10] ingest | Slice pads counted from the bottom left (v3.52)
+pages.md: `slicePad` numbers slices from the bottom-left pad (bottom row 1–8, row above 9–16); hold CHOP + tap counts the same way. testing.md: golden 76a3ee2633af1b30.
