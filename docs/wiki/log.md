@@ -128,3 +128,6 @@ pages.md: `sliceCount` default 16 (was 8), so every slice pad of the two bottom 
 
 ## [2026-12-10] ingest | Slice pads counted from the bottom left (v3.52)
 pages.md: `slicePad` numbers slices from the bottom-left pad (bottom row 1–8, row above 9–16); hold CHOP + tap counts the same way. testing.md: golden 76a3ee2633af1b30.
+
+## [2026-12-10] ingest | LP grid default theme (v3.53)
+themes.md: new built-in theme *LP grid (default)* (`THEMES.lpgrid`, `DEFAULT_THEME`) from the user's custom theme; new installs and unknown theme ids use it (was Classic).

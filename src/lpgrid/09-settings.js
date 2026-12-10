@@ -193,7 +193,7 @@ $io('ioBtn').addEventListener('click', () => ioOpen(!ioDlg.open));
 $io('ioBtn').setAttribute('aria-controls', 'ioDlg');
 ioDlg.addEventListener('close', () => { document.documentElement.classList.remove('io-open'); if (ioMoved && !ioKeepPanel) toHost({ lp: 'panel', on: false }); });
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && ioDlg.open) ioOpen(false); });
-ioSelect($io('ioTheme'), Object.entries(THEMES).map(([id, t]) => [id, t.name]), THEMES[prefs.theme] ? prefs.theme : 'classic');
+ioSelect($io('ioTheme'), Object.entries(THEMES).map(([id, t]) => [id, t.name]), THEMES[prefs.theme] ? prefs.theme : DEFAULT_THEME);
 $io('ioTheme').addEventListener('change', e => { prefs.theme = e.target.value; savePrefs(); applyTheme(prefs.theme); say(`Theme \u00b7 ${theme.name}`); });
 applyTheme(prefs.theme);
 /* ---------- theme editor: your seven colours (tokens) as hex + opacity ---------- */

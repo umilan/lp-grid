@@ -509,7 +509,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.52';
+const APP_VERSION = 'v3.53';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -4930,6 +4930,19 @@ THEMES.monoLP = tokenTheme('Mono \u00b7 LP contrast', {
   played: ['rgba(255, 76, 255, 0.4)', 52], playhead: ['rgba(255, 0, 255, 0.8)', 53], column: ['rgba(80, 110, 255, 0.18)', 47],
   warning: ['#e8221b', 5], success: ['#2fbf4f', 21], tint: ['rgba(255, 0, 255, 0.5)', 0],
 });
+// LP grid: the default theme (made in the theme editor from Mono · LP contrast)
+THEMES.lpgrid = tokenTheme('LP grid (default)', {
+  idle: ['#2b3a8f', 46], idleB: ['#4a4a4a', 1], keys: ['#1e1e1e', 1], keysB: ['#ffffff', 3], active: ['#ececec', 3], space: ['#1e1e1e', 0], pressed: ['#ffe600', 13],
+  warning: ['#ff0000', 5], success: ['#54ff00', 17], playOff: ['#001900', 23], recOff: ['#190000', 7], side: ['#a525a5', 82], sideOn: ['#ffff00', 13],
+  played: ['rgba(255, 76, 255, 0.4)', 52], playhead: ['rgba(255, 0, 255, 0.8)', 53], column: ['rgba(80, 110, 255, 0.18)', 47],
+  xy: ['#4a4a4a', 1], clipempty: ['#4a4a4a', 1], clipoff: ['#2b3a8f', 46], tab: ['#ffffff', 3], tabOn: ['#ffff00', 13],
+  mute: ['#000019', 47], muteOn: ['#ececec', 3], solo: ['#191900', 15], soloOn: ['#ffff00', 13], dim: ['#4a4a4a', 1], allKey: ['#4a4a4a', 1], trackEmpty: ['#4a4a4a', 1],
+  step: ['#000019', 47], stepon: ['#ffffff', 3], stepSel: ['#ececec', 3], seqHead: ['rgba(255, 0, 255, 0.8)', 53], stepOut: ['#1e1e1e', 0],
+  copied: ['#ffe14a', 13], queued: ['#ececec', 3], recDim: ['#4a4a4a', 1], detected: ['#e8221b', 5],
+  actProjects: ['#590059', 54], actSave: ['#142b00', 19], actDup: ['#591d00', 10], actClear: ['#190000', 7], actUndo: ['#190019', 55], actSettings: ['#004152', 38], actClick: ['#1e1e1e', 1], actTap: ['#1e1e1e', 1],
+  offs: ['column'],
+});
+const DEFAULT_THEME = 'lpgrid'; // new installs, and a saved theme that no longer exists
 // which CSS variables each role paints (inks are worked out from the colour's lightness)
 const ROLE_VARS = {
   pad: ['--pad'], keyL: ['--key-light'], keyW: ['--keywhite'], kit: ['--kit'], xy: ['--xy'], step: ['--step'], stepon: ['--stepon'], stepout: ['--stepout'], seqHead: ['--seq-head'], stepSel: ['--step-sel'], playhead: ['--playhead'], warning: ['--warning'], success: ['--success'], playOff: ['--play-off'], recOff: ['--rec-off'], tab: ['--tab'], tabOn: ['--tab-on'], clipempty: ['--clipempty'], clipoff: ['--clipoff'], keyD: ['--key-dark'], empty: ['--empty'], emptyCur: ['--empty-cur'], dim: ['--dim'],
@@ -4961,9 +4974,9 @@ if (prefs.customTheme && prefs.customTheme.tokens) {
     delete THEMES.custom; if (prefs.theme === 'custom') prefs.theme = 'mono';
   }
 }
-let theme = THEMES[prefs.theme] || THEMES.classic;
+let theme = THEMES[prefs.theme] || THEMES[DEFAULT_THEME];
 function applyTheme(id) {
-  theme = THEMES[id] || THEMES.classic;
+  theme = THEMES[id] || THEMES[DEFAULT_THEME];
   const st = document.documentElement.style;
   themeVars.forEach(v => st.removeProperty(v)); themeVars.clear();
   if (theme.css !== false) Object.entries(ROLE_VARS).forEach(([role, vars]) => {
@@ -5408,7 +5421,7 @@ $io('ioBtn').addEventListener('click', () => ioOpen(!ioDlg.open));
 $io('ioBtn').setAttribute('aria-controls', 'ioDlg');
 ioDlg.addEventListener('close', () => { document.documentElement.classList.remove('io-open'); if (ioMoved && !ioKeepPanel) toHost({ lp: 'panel', on: false }); });
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && ioDlg.open) ioOpen(false); });
-ioSelect($io('ioTheme'), Object.entries(THEMES).map(([id, t]) => [id, t.name]), THEMES[prefs.theme] ? prefs.theme : 'classic');
+ioSelect($io('ioTheme'), Object.entries(THEMES).map(([id, t]) => [id, t.name]), THEMES[prefs.theme] ? prefs.theme : DEFAULT_THEME);
 $io('ioTheme').addEventListener('change', e => { prefs.theme = e.target.value; savePrefs(); applyTheme(prefs.theme); say(`Theme \u00b7 ${theme.name}`); });
 applyTheme(prefs.theme);
 /* ---------- theme editor: your seven colours (tokens) as hex + opacity ---------- */
