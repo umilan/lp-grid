@@ -131,3 +131,6 @@ pages.md: `slicePad` numbers slices from the bottom-left pad (bottom row 1–8, 
 
 ## [2026-12-10] ingest | LP grid default theme (v3.53)
 themes.md: new built-in theme *LP grid (default)* (`THEMES.lpgrid`, `DEFAULT_THEME`) from the user's custom theme; new installs and unknown theme ids use it (was Classic).
+
+## [2026-12-12] ingest | Save sounds into SND slots (v3.54)
+pages.md: on SND, SAVE, SAVE (or SAVE + tap the lit slot) saves the instrument's sound + the track's effects into its slot (★); picking restores them; CLEAR + tap = built-in. gestures.md: SAVE on SND. Stored in `lpgrid-sounds`.

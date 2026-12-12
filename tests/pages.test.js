@@ -30,6 +30,19 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
     ok(`${lay} SND: tabs on row ${top + 1}`, await p.evaluate(([l, top]) => { T.go(l, 1, false); return T.lab(top, 0) === 'KITS' && T.lab(top, 1) === 'BASS'; }, [lay, top]));
     ok(`${lay} SND: a tab tap opens that tab`, await p.evaluate(([l, top]) => { T.go(l, 1, false); T.tap(top, 2); return curSndTab() === 2; }, [lay, top]));
     ok(`${lay} SND: loop track: CHOP on row 6, 16 slice pads on the two bottom rows`, await p.evaluate(l => { T.go(l, 1, false, 7); return /CHOP/.test(T.lab(5, 0)) && T.lab(7, 0) === 'SLICE 1' && T.lab(7, 7) === 'SLICE 8' && T.lab(6, 0) === 'SLICE 9' && T.lab(6, 7) === 'SLICE 16'; }, lay));
+    ok(`${lay} SND: SAVE, SAVE saves the sound + effects into its slot; picking it brings them back; CLEAR + tap = built-in`, await p.evaluate(l => {
+      T.go(l, 1, false, 1); const tr = S.tracks[1], i = tr.preset, built = JSON.stringify(PRESETS[i].L);
+      tr.L = [...tr.L]; tr.L[4] = 1; tr.fxOn = tr.fxOn.map(() => false); tr.fxOn[2] = true;
+      toggleSavePick(); toggleSavePick(); clearInterval(saveConfirmT); saveConfirmT = null;
+      const saved = !!userSnd(i) && userSnd(i).L[4] === 1 && userSnd(i).fxOn[2];
+      tr.L[4] = 6; tr.fxOn[2] = false;
+      let pad = null; for (let r = 0; r < 8 && !pad; r++) for (let c = 0; c < 8; c++) { const sl = sndSlot(r, c); if (sl && sl.kind === 'preset' && sl.i === i) { pad = [r, c]; break; } }
+      if (!pad) return 'no pad';
+      T.tap(pad[0], pad[1]); const back = tr.L[4] === 1 && tr.fxOn[2] && /\u2605/.test(T.lab(pad[0], pad[1]));
+      mods.clear = true; T.tap(pad[0], pad[1]); mods.clear = false;
+      const gone = !userSnd(i) && JSON.stringify(presetL(i)) === built;
+      return saved && back && gone;
+    }, lay));
     ok(`${lay} SND edit: DECAY reaches HOLD on the top row on show`, await p.evaluate(([l, top]) => { T.go(l, 1, true); return [...Array(8)].some((_, c) => T.lab(top, c) === 'HOLD'); }, [lay, top]));
     // CLIPS
     ok(`${lay} CLIPS: slot 1 on row 2 (STOP ROW off)`, await p.evaluate(l => { prefs.stopRow = false; T.go(l, 2, false); return clipRow(1) === 0 && /KICK|1/.test(T.lab(1, 0)); }, lay));

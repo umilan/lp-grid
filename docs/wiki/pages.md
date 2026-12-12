@@ -2,7 +2,7 @@
 title: Pages
 summary: The five sections (FX, SND, CLIPS, KEYS, MIX), their second pages and the pages laid over them.
 sources: [src/lpgrid/07-pages.js, src/lpgrid/07-actions.js, src/lpgrid/08-render.js]
-updated: v3.52
+updated: v3.54
 ---
 
 # Pages
@@ -34,5 +34,6 @@ In order (first match wins, `OVERLAY_PAGES`): **MIDI** (opens on ARP & LATCH per
 - CLIPS: the active scene (every track with a clip in that row is playing it) flashes like the current note (`sel` ↔ `selpage`).
 - Loop tracks: the two bottom rows are slice pads instead of a piano keyboard on SND, CLIPS and KEYS — 8 per row, counted from the bottom left: slices 1–8 on the bottom row, 9–16 on the row above (so holding CHOP and tapping a pad sets that many slices the same way) (`slicePad`, `sliceKeyDesc`); up to 16 slices (`MAX_SLICES`), 16 by default (`sliceCount`; was 8 before v3.51); pads past the last slice are dark (SND: hold CHOP + tap one to chop into that many).
 - KEYS, loop tracks: left of the 12 slice pads two switches set how a slice plays (`SLICE_SW`): **GATE** (row 3, only while you hold the pad) and **SLICE ONLY** (row 4, just its own chopped part; on by default). Both off = from the slice to the end of the loop; GATE without SLICE ONLY runs on through the loop, wrapping round. (Before v3.50: one of TO END / GATE / SLICE ONLY.)
+- SND, saving sounds: SAVE, SAVE (or armed SAVE + tap the lit slot) saves the selected instrument's sound into its own slot — its levels (SND sliders) and the track's effects (on/off + settings) (`saveSound`). The slot shows ★; picking it gives that sound and, unless it's one note of a kit, its effects (`applySavedFx`); `presetL` uses it, so automated sound changes do too. CLEAR + tap the slot = the built-in sound again (`removeSound`). Stored in `localStorage` `lpgrid-sounds` (`userSnds`), apart from the settings, on this browser only (not in projects).
 - Track buttons 1–8: a track without clips shows the theme's *Tracks without clips* colour ([Themes](themes.md)).
 - LP Mini differences come from [Layouts](layouts.md) (`geo()`), not from the pages' own code.

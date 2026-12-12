@@ -709,8 +709,32 @@ function toggleSavePick() {
   if (saveConfirmT) return; // still confirming the last save
   if (!saveArmed) { saveArmed = true; return say('SAVE armed \u00b7 tap SAVE again to save (hold = cancel)'); }
   saveArmed = false;
+  if (activeMode === 1) { if (saveSound()) confirmSave(); return; } // SND page: the sound goes into its slot
   quickSave(false);
   confirmSave();
+}
+// SND page: SAVE, SAVE (or armed SAVE + tap its lit slot) = save the selected instrument's sound into its slot:
+// its levels (SND sliders) and the track's effects (which are on, their settings). CLEAR + tap that slot = the built-in sound.
+function saveSound() {
+  const tr = S.tracks[curTrack];
+  if (isLoopTrack(tr) || tr.loop >= 0) { say('Loops have no sound slot to save into \u00b7 SAVE saves sounds on instrument tracks'); return false; }
+  const snd = soundFor(tr, tr.kitSel), i = snd.preset;
+  userSnds[i] = { L: [...snd.L], fxOn: [...tr.fxOn], fxP: tr.fxP.map(p => [...p]), fxFocus: tr.fxFocus };
+  saveUserSnds(); render();
+  say(`${pName(i)} saved into its slot \u00b7 sound + effects \u00b7 CLEAR + tap the slot = the original`);
+  return true;
+}
+function removeSound(i) {
+  if (!userSnds[i]) return false;
+  delete userSnds[i]; saveUserSnds();
+  say(`${pName(i)} \u00b7 back to the built-in sound`);
+  return true;
+}
+// picking a slot with a saved sound also brings back the effects saved with it (not for one note of a kit)
+function applySavedFx(ti, i) {
+  const u = userSnd(i), tr = S.tracks[ti];
+  if (!u || !u.fxOn || tr.split) return;
+  tr.fxOn = [...u.fxOn]; tr.fxP = u.fxP.map(p => [...p]); tr.fxFocus = u.fxFocus; buildFx(ti);
 }
 function cancelSave() { if (saveArmed) { saveArmed = false; say('Save cancelled'); } }
 // waiting SAVE / DUP / CLEAR: any other round button cancels them, and each of the three cancels the other two

@@ -2,7 +2,7 @@
 title: Gestures
 summary: Every tap / hold / double-tap / swipe, on screen, on the Launchpad and on the computer keyboard.
 sources: [src/lpgrid/06-ui-build.js, src/lpgrid/07-actions.js, src/lpgrid/07-pages.js, src/lpgrid/09-settings.js]
-updated: v3.46
+updated: v3.54
 ---
 
 # Gestures
@@ -17,7 +17,7 @@ Holds are 600 ms unless noted. Renaming by double-tap needs RENAME BTNS (grid se
 | REC | REC on/off (REC WAITS: armed until your first note) | — |
 | section keys | open section; again = its second page | — |
 | PROJECTS (A) | projects page | LP Mini: again = next page of slots |
-| SAVE (B) | arm (blinks), then tap a slot; again = save in place | hold = cancel |
+| SAVE (B) | arm (blinks), then tap a slot; again = save in place. On the SND page (both pages) it saves the selected instrument's sound into its own slot instead of the project (Cmd/Ctrl+S still saves the project) | hold = cancel |
 | DUP / CLEAR | latch on (blinks) until used; tap again = off | hold = on while held; SAVE / DUP / CLEAR cancel each other; any other round key cancels them |
 | SETTINGS (round) | open grid settings | hold = MIDI learn on / off ([MIDI learn](midi-learn.md)) |
 | UNDO | undo | hold = REDO |

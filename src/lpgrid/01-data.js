@@ -1,5 +1,5 @@
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.53';
+const APP_VERSION = 'v3.54';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -46,7 +46,7 @@ const midiHz = n => 440 * Math.pow(2, (n - 69) / 12);
 const SND_COLS = [0, 8, 4, 10, 5, 9, 7, 11];
 // a picked preset's levels; with KEEP SND SETTINGS (grid settings) the SND page sliders keep the values of the sound before
 function presetL(i, oldL) {
-  const L = [...PRESETS[i].L];
+  const u = userSnd(i), L = [...(u ? u.L : PRESETS[i].L)]; // a sound you saved into this slot replaces the built-in one
   if (prefs.keepSnd && oldL) SND_COLS.forEach(k => { L[k] = sndVal(oldL, k); });
   return L;
 } // + L[10] = HIGH PASS (v2.25), L[11] = GLIDE (v2.26)
@@ -281,6 +281,11 @@ const PRESETS = [
 ];
 // your own samples on sound slots (drag a WAV / MP3 onto a slot; CLEAR + tap = back to the original)
 const userSmp = {}; // preset index → { name, blob, buf }
+// sounds you saved into a SND slot (SND page: SAVE, SAVE): its levels, plus the track's effects then
+// kept apart from the settings (lpgrid-sounds), so resetting the settings keeps them
+const userSnds = (() => { try { return JSON.parse(localStorage.getItem('lpgrid-sounds')) || {}; } catch (e) { return {}; } })();
+const saveUserSnds = () => { try { localStorage.setItem('lpgrid-sounds', JSON.stringify(userSnds)); } catch (e) {} };
+const userSnd = i => userSnds[i] || null;
 const pName = i => userSmp[i] ? userSmp[i].name : PRESETS[i].n.replace('\n', ' ');
 const PI = name => { const i = PRESETS.findIndex(p => p.n.replace('\n', ' ') === name); if (i < 0) throw new Error('preset ' + name); return i; };
 // SND page tabs (top row): KITS, sounds by kind, LOOPS (your audio loops) last

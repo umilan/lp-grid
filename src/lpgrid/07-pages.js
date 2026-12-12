@@ -187,7 +187,8 @@ const PAGES = [
         if (sl && sl.kind === 'none') return { tone: 'off' };
         if (sl && sl.kind === 'preset') {
           const i = sl.i;
-          return { label: userSmp[i] ? `${userSmp[i].name.slice(0, 10)}\n\u266a WAV` : PRESETS[i].n, tone: tr.loop < 0 && soundFor(tr, tr.kitSel).preset === i ? 'sel' : 'white' };
+          const nm = userSmp[i] ? `${userSmp[i].name.slice(0, 10)}\n\u266a WAV` : PRESETS[i].n;
+          return { label: userSnd(i) ? `${nm} \u2605` : nm, tone: tr.loop < 0 && soundFor(tr, tr.kitSel).preset === i ? 'sel' : 'white' };
         }
         if (sl && sl.kind === 'kit') return { label: `KIT\n${KITS[sl.k].n}`, tone: tr.loop < 0 && tr.split && tr.kitName === KITS[sl.k].n ? 'sel' : 'white' } // same colour as the other sound tabs;
         if (sl && sl.kind === 'loop') { // audio loop slots: your own files
@@ -227,7 +228,14 @@ const PAGES = [
     down(r, c, tr, info, id, d) {
       const kitNote = 12 * (S.oct + 2) + tr.kitSel;
       const sl = !page2 ? sndSlot(r, c) : null;
+      if (mods.clear && sl && sl.kind === 'preset' && userSnd(sl.i)) { fnKeys.CLEAR._markUsed?.(); removeSound(sl.i); return; } // your saved sound first
       if (mods.clear && sl && sl.kind === 'preset' && userSmp[sl.i]) { fnKeys.CLEAR._markUsed?.(); removeSmp(sl.i); return; }
+      if (saveArmed && sl && sl.kind === 'preset') { // armed SAVE + tap a slot: only the selected instrument's own slot
+        saveArmed = false;
+        if (tr.loop < 0 && soundFor(tr, tr.kitSel).preset === sl.i) { if (saveSound()) confirmSave(); }
+        else say('SAVE + tap saves into the lit slot (the sound you are playing) \u00b7 pick a sound first');
+        return;
+      }
       if (mods.clear && sl && sl.kind === 'loop') { // CLEAR + tap a loop slot: remove that audio file
         fnKeys.CLEAR._markUsed?.();
         if (loopSlots[sl.slot]) removeLoop(sl.slot); else say('That loop slot is empty');
@@ -254,7 +262,7 @@ const PAGES = [
             recordAuto(curTrack, { k: 'pre', v: i, pc: tr.kitSel });
             say(`${NAMES[tr.kitSel]} · ${pName(i)}`);
           } else {
-            tr.preset = i; tr.L = presetL(i, tr.L);
+            tr.preset = i; tr.L = presetL(i, tr.L); applySavedFx(curTrack, i);
             recordAuto(curTrack, { k: 'pre', v: i, pc: -1 });
             say(`${labelOf(trackButtons[curTrack])} · ${pName(i)}`);
           }
