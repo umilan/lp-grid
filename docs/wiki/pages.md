@@ -2,7 +2,7 @@
 title: Pages
 summary: The five sections (FX, SND, CLIPS, KEYS, MIX), their second pages and the pages laid over them.
 sources: [src/lpgrid/07-pages.js, src/lpgrid/07-actions.js, src/lpgrid/08-render.js]
-updated: v3.54
+updated: v3.56
 ---
 
 # Pages
@@ -30,6 +30,7 @@ In order (first match wins, `OVERLAY_PAGES`): **MIDI** (opens on ARP & LATCH per
 - Step editor keyboard: with a step selected, a key adds / removes its note on that step. While playing without REC a key never adds (free play isn't stored) but still removes a note the step has; with REC on the keys record live.
 - Step editor keyboard: the current note (the one an empty-step tap writes, `tr.last`; ONE NOTE: the note shown) is shown active and flashes like the edited effect on FX (`sel` ↔ `selpage`; never the plain key colour). Indicator blinking (`blinkLoop`) runs at 8 flips per beat: on and off for a 1/32 each.
 - Step editor playhead: shown while playing on clips with notes that are playing, and on empty clips / empty slots too (so you can see where you are before writing).
+- Step editor, cut: hold CLEAR + the first and last step pad of a region (or one pad) for 3 s (`STEP_CUT_MS`) to cut those steps out of the clip — notes and automation in it go, everything after moves left, the clip is that many steps shorter; a note running into the cut is shortened. A quick CLEAR + tap still just clears a step.
 - Step pads are silent: tapping a step to add or remove a note makes no sound (the keyboard plays).
 - CLIPS: the active scene (every track with a clip in that row is playing it) flashes like the current note (`sel` ↔ `selpage`).
 - Loop tracks: the two bottom rows are slice pads instead of a piano keyboard on SND, CLIPS and KEYS — 8 per row, counted from the bottom left: slices 1–8 on the bottom row, 9–16 on the row above (so holding CHOP and tapping a pad sets that many slices the same way) (`slicePad`, `sliceKeyDesc`); up to 16 slices (`MAX_SLICES`), 16 by default (`sliceCount`; was 8 before v3.51); pads past the last slice are dark (SND: hold CHOP + tap one to chop into that many).

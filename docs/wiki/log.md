@@ -137,3 +137,6 @@ pages.md: on SND, SAVE, SAVE (or SAVE + tap the lit slot) saves the instrument's
 
 ## [2026-12-16] ingest | Cmd+, opens settings (v3.55)
 gestures.md: Cmd+, / Ctrl+, toggles the settings side panel (in LP grid and from the keytones page).
+
+## [2026-12-16] ingest | Cut steps out of a clip (v3.56)
+gestures.md, pages.md: hold CLEAR + the first and last step pad (or one) for 3 s cuts those steps out; later steps move left, the clip gets shorter.

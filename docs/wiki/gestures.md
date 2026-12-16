@@ -2,7 +2,7 @@
 title: Gestures
 summary: Every tap / hold / double-tap / swipe, on screen, on the Launchpad and on the computer keyboard.
 sources: [src/lpgrid/06-ui-build.js, src/lpgrid/07-actions.js, src/lpgrid/07-pages.js, src/lpgrid/09-settings.js]
-updated: v3.55
+updated: v3.56
 ---
 
 # Gestures
@@ -32,6 +32,7 @@ Holds are 600 ms unless noted. Renaming by double-tap needs RENAME BTNS (grid se
 | step | tap | empty: add last note · filled: select · selected: clear |
 | step | hold | clip ends there (up to 64) |
 | step | CLEAR + tap / swipe | clear every note on it (ONE NOTE: only that note) |
+| steps | hold CLEAR + the first and last step pad of a region (or one pad) for 3 s | cut those steps out: their notes / automation go, later steps move left, the clip gets shorter (`armStepCut`, `cutSteps`; one UNDO undoes the cut) |
 | step | DUP + tap, then tap / swipe | copy, then paste |
 | FX pick | tap / hold | effect on/off / open its settings |
 | PROJECTS slot | double-tap (screen) | rename |

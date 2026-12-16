@@ -442,6 +442,7 @@ const PAGES = [
         if (mods.dup || (clipboard && clipboard.kind === 'step')) { stepDup(tr, s, info, z); return; } // DUP: copy a step, paint it onto others
         if (mods.clear) { // CLEAR + tap (or swipe over) steps: every note and automation on that step goes
           fnKeys.CLEAR._markUsed?.();
+          armStepCut(); // CLEAR + first and last pad held 3 s: cut those steps out of the clip
           const cl = tr.clips[tr.active];
           const one = oneNoteOn(tr), hit = n => inR(n) && (!one || sameNote(tr, n.n)); // ONE NOTE: only that note goes
           if (!cl || !(cl.notes.some(hit) || (!one && (cl.auto || []).some(inR)))) { say(`Step ${s + 1} is already empty`); return; }

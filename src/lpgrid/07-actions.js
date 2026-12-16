@@ -1023,6 +1023,39 @@ function padDown(r, c) {
   render();
 }
 
+// STEP EDITOR, CUT: hold CLEAR + the first and last step pad of a region (or one pad) for 3 s = those steps are cut out
+// of the clip: their notes and automation go, the steps after them move left, and the clip gets that much shorter.
+let stepCutT = null;
+const STEP_CUT_MS = 3000;
+function stepCutPads() { // the step pads held now (step editor, not a loop track)
+  const tr = S.tracks[curTrack];
+  if (activeMode !== 2 || !page2 || (tr.loop >= 0 && loopSlots[tr.loop])) return [];
+  const L = stepLayout(tr.clips[tr.active]);
+  return [...held.values()].filter(i => i.r >= 2 && i.r < L.kbStart).map(i => padSteps(L, i.r, i.c)).filter(p => p.s0 < L.len);
+}
+function armStepCut() {
+  clearTimeout(stepCutT);
+  stepCutT = setTimeout(() => {
+    stepCutT = null;
+    const clr = fnKeys.CLEAR, ps = stepCutPads();
+    if (!ps.length || !clr || !(clr.classList.contains('down') || mods.clear)) return;
+    cutSteps(S.tracks[curTrack], Math.min(...ps.map(p => p.s0)), Math.max(...ps.map(p => p.s1)));
+  }, STEP_CUT_MS);
+}
+function cutSteps(tr, a, b) {
+  const cl = tr.clips[tr.active];
+  if (!cl) return;
+  const len = clipLen(cl), n = Math.min(b, len) - a;
+  if (n <= 0) return;
+  if (n >= len) return say('That is the whole clip \u00b7 CLEAR + tap the clip on the CLIPS page to delete it');
+  commit();
+  const move = x => { if (x.s >= b) x.s -= n; return x; };
+  cl.notes = cl.notes.filter(x => x.s < a || x.s >= b).map(x => { if (x.s < a && x.s + (x.len || 1) > a) x.len = Math.max(1, a - x.s); return move(x); });
+  cl.auto = (cl.auto || []).filter(x => x.s < a || x.s >= b).map(move);
+  cl.len = len - n; tr.sel = -1;
+  say(`Cut step${n > 1 ? `s ${a + 1}\u2013${a + n}` : ` ${a + 1}`} \u00b7 clip ${tr.active + 1} is now ${cl.len} steps`);
+  render();
+}
 function padUp(r, c) {
   const id = r * 8 + c, info = held.get(id);
   held.delete(id);

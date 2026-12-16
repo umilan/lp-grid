@@ -52,6 +52,17 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
     ok(`${lay} step edit: while playing without REC a key never adds to the selected step, but removes its note`, await p.evaluate(l => { T.go(l, 2, true, 2); const tr = S.tracks[2]; ensureClip(tr); const cl = tr.clips[tr.active]; tr.sel = 1; const L = stepLayout(cl); const before = cl.notes.length;
       const r = 7, c = [...Array(8)].findIndex((_, c) => pianoNote(r - L.kbStart, c, L.pairs, L.base) !== null);
       playing = true; S.rec = false; T.tap(r, c); const kept = cl.notes.length === before; playing = false; T.tap(r, c); const added = cl.notes.length === before + 1; playing = true; T.tap(r, c); const removed = cl.notes.length === before; playing = false; tr.sel = -1; return kept && added && removed; }, lay));
+    ok(`${lay} step edit: CLEAR + first and last step pad held 3 s cuts those steps out`, await p.evaluate(async l => {
+      T.go(l, 2, true, 2); const tr = S.tracks[2]; ensureClip(tr); const cl = tr.clips[tr.active];
+      cl.len = 32; cl.notes = [...Array(32)].map((_, s) => ({ s, n: 60 + (s % 12), len: 1 })); cl.auto = [];
+      const z = stepLayout(cl).z; if (z !== 1) return 'zoomed ' + z;
+      mods.clear = true; padDown(2, 2); padDown(3, 1); // steps 3 … 10
+      const early = clipLen(cl) === 32;
+      await new Promise(res => setTimeout(res, 3200));
+      padUp(2, 2); padUp(3, 1); mods.clear = false;
+      const one = cl.notes.find(n => n.s === 2);
+      return early && clipLen(cl) === 24 && cl.notes.length === 24 && !!one && one.n === 60 + 10 % 12 && !cl.notes.some(n => n.s >= 24);
+    }, lay));
     ok(`${lay} CLIPS: ↑ / ↓ beside STOP ALL scroll the slots and scenes`, await p.evaluate(l => { prefs.stopRow = false; T.go(l, 2, false); clipOff = 0; T.tap(5, 6); const ok1 = clipOff === 1 && T.lab(5, 0) === 'SCENE 2'; S.tracks[0].clips[4] = { notes: [] }; render(); const ok2 = /5/.test(T.lab(4, 0)); T.tap(5, 5); const ok3 = clipOff === 0; S.tracks[0].clips[4] = null; return ok1 && ok2 && ok3; }, lay));
     // KEYS
     ok(`${lay} KEYS: kit layout REPEAT on row ${top + 1}`, await p.evaluate(([l, top]) => { T.go(l, 3, false, 0); return /REPEAT/.test(T.lab(top, 0)); }, [lay, top]));
