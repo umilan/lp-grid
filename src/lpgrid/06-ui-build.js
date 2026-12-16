@@ -156,7 +156,7 @@ function stepDup(tr, s, info, z = 1) {
 // STEP EDITOR: DUP held 3 s (without tapping a pad) when one half of the clip is empty and the other has notes / automation copies the filled
 // half into the empty one (one UNDO). Otherwise DUP works as usual (copy a step, paste it).
 const DUP_HALF_MS = 3000;
-function dupHalf() {
+function dupHalf(check) { // check = true: only say whether it would copy
   const tr = S.tracks[curTrack], cl = tr.clips[tr.active];
   if (activeMode !== 2 || !page2 || (tr.loop >= 0 && loopSlots[tr.loop]) || !cl) return false;
   const len = clipLen(cl), h = len / 2;
@@ -164,6 +164,7 @@ function dupHalf() {
   const inA = x => x.s < h, inB = x => x.s >= h && x.s < len, all = [...cl.notes, ...(cl.auto || [])];
   const a = all.some(inA), b = all.some(inB);
   if (a === b) return false; // both empty or both filled
+  if (check) return true;
   const from = a ? inA : inB, d = a ? h : -h;
   commit();
   cl.notes = cl.notes.concat(cl.notes.filter(from).map(n => ({ ...n, s: n.s + d })));
@@ -204,13 +205,14 @@ function modifierKey(b, key, label) {
     if (rename) return;
     t0 = performance.now(); wasLatched = latched;
     mods[key] = true; used = false;
-    b._markUsed = (done = true) => { used = true; if (latch && latched && !isDown && done) pendingUnlatch = unlatch; }; // done = false: copied, still waiting to paste
+    b._markUsed = (done = true) => { used = true; if (b._halfCount) { b._halfCount = false; clearTimeout(b._halfT); b.classList.toggle('down', isDown); } if (latch && latched && !isDown && done) pendingUnlatch = unlatch; }; // done = false: copied, still waiting to paste
     clearTimeout(b._halfT); // DUP held 3 s alone in the step editor: one half empty = fill it from the other
-    if (key === 'dup' && !wasLatched) b._halfT = setTimeout(() => { if (isDown && !used && !clipboard && dupHalf()) { used = true; mods.dup = false; render(); } }, DUP_HALF_MS);
+    b._halfCount = key === 'dup' && !wasLatched && !clipboard && dupHalf(true); // it flashes while counting (blinkKeys)
+    if (b._halfCount) b._halfT = setTimeout(() => { b._halfCount = false; b.classList.toggle('down', isDown); if (isDown && !used && !clipboard && dupHalf()) { used = true; mods.dup = false; render(); } }, DUP_HALF_MS);
     renderScreen();
   }, () => {
     if (!isDown) return;
-    isDown = false; b.classList.remove('down'); clearTimeout(b._halfT);
+    isDown = false; b.classList.remove('down'); clearTimeout(b._halfT); b._halfCount = false;
     if (rename) { rename = false; renameLater(b); return; }
     if (latch) {
       const quickTap = performance.now() - t0 < 300 && !used;

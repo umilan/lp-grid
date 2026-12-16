@@ -759,6 +759,10 @@ function confirmSave() {
   }, step);
 }
 function blinkKeys() { // SAVE blinks while armed; CLEAR blinks the same way while it's on
+  const dk = fnKeys.DUP; // DUP held in the step editor, counting to the half copy: flashes (pressed / not)
+  if (dk && dk._halfCount) {
+    dk.classList.toggle('down', selBlink); lpPaintEl(dk);
+  }
   [[fnKeys.SAVE, saveArmed && !saveConfirmT, !!saveConfirmT], [fnKeys.CLEAR, mods.clear, false], [fnKeys.DUP, mods.dup || !!clipboard, false]].forEach(([b, on, busy]) => {
     if (busy) return; // the confirmation flashing drives it
     if (on) b.setAttribute('aria-pressed', String(selBlink));

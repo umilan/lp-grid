@@ -69,9 +69,10 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
       const b = fnKeys.DUP, dn = () => b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), up = () => b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
       dn(); up(); const tap = cl.notes.length === 2 && b.getAttribute('aria-pressed') === 'true';
       dn(); up(); // off again
-      dn(); await new Promise(res => setTimeout(res, 3200)); up();
+      dn(); const seen = new Set(); for (let k = 0; k < 16; k++) { await new Promise(res => setTimeout(res, 200)); blinkKeys(); seen.add(b.classList.contains('down')); }
+      const flashed = seen.size === 2; await new Promise(res => setTimeout(res, 200)); up();
       const ok = cl.notes.length === 4 && cl.notes.some(n => n.s === 0 && n.n === 69) && cl.notes.some(n => n.s === 4 && n.n === 72) && !mods.dup && b.getAttribute('aria-pressed') === 'false';
-      return tap && ok;
+      return tap && ok && flashed;
     }, lay));
     ok(`${lay} CLIPS: ↑ / ↓ beside STOP ALL scroll the slots and scenes`, await p.evaluate(l => { prefs.stopRow = false; T.go(l, 2, false); clipOff = 0; T.tap(5, 6); const ok1 = clipOff === 1 && T.lab(5, 0) === 'SCENE 2'; S.tracks[0].clips[4] = { notes: [] }; render(); const ok2 = /5/.test(T.lab(4, 0)); T.tap(5, 5); const ok3 = clipOff === 0; S.tracks[0].clips[4] = null; return ok1 && ok2 && ok3; }, lay));
     // KEYS
