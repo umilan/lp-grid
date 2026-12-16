@@ -140,3 +140,6 @@ gestures.md: Cmd+, / Ctrl+, toggles the settings side panel (in LP grid and from
 
 ## [2026-12-16] ingest | Cut steps out of a clip (v3.56)
 gestures.md, pages.md: hold CLEAR + the first and last step pad (or one) for 3 s cuts those steps out; later steps move left, the clip gets shorter.
+
+## [2026-12-16] ingest | DUP fills the empty half of a clip (v3.57)
+gestures.md, pages.md: in the step editor a DUP tap copies the filled half of the clip into the empty half (`dupHalf`).

@@ -63,6 +63,17 @@ const ok = (name, cond, info = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  
       const one = cl.notes.find(n => n.s === 2);
       return early && clipLen(cl) === 24 && cl.notes.length === 24 && !!one && one.n === 60 + 10 % 12 && !cl.notes.some(n => n.s >= 24);
     }, lay));
+    ok(`${lay} step edit: DUP tap copies the filled half into the empty half`, await p.evaluate(l => {
+      T.go(l, 2, true, 2); const tr = S.tracks[2]; ensureClip(tr); const cl = tr.clips[tr.active];
+      cl.len = 32; cl.notes = [{ s: 16, n: 69, len: 1 }, { s: 20, n: 72, len: 1 }]; cl.auto = [];
+      const b = fnKeys.DUP; b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      const ok = cl.notes.length === 4 && cl.notes.some(n => n.s === 0 && n.n === 69) && cl.notes.some(n => n.s === 4 && n.n === 72) && !mods.dup;
+      cl.notes = [{ s: 0, n: 60, len: 1 }, { s: 16, n: 60, len: 1 }]; // both halves filled: DUP latches as usual
+      b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      const normal = cl.notes.length === 2 && b.getAttribute('aria-pressed') === 'true';
+      b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      return ok && normal;
+    }, lay));
     ok(`${lay} CLIPS: ↑ / ↓ beside STOP ALL scroll the slots and scenes`, await p.evaluate(l => { prefs.stopRow = false; T.go(l, 2, false); clipOff = 0; T.tap(5, 6); const ok1 = clipOff === 1 && T.lab(5, 0) === 'SCENE 2'; S.tracks[0].clips[4] = { notes: [] }; render(); const ok2 = /5/.test(T.lab(4, 0)); T.tap(5, 5); const ok3 = clipOff === 0; S.tracks[0].clips[4] = null; return ok1 && ok2 && ok3; }, lay));
     // KEYS
     ok(`${lay} KEYS: kit layout REPEAT on row ${top + 1}`, await p.evaluate(([l, top]) => { T.go(l, 3, false, 0); return /REPEAT/.test(T.lab(top, 0)); }, [lay, top]));

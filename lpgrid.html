@@ -509,7 +509,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.56';
+const APP_VERSION = 'v3.57';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -2227,6 +2227,23 @@ function stepDup(tr, s, info, z = 1) {
   pasting = true; fnKeys.DUP._markUsed?.(false);
   flashPasted(pads[info.r][info.c]);
 }
+// STEP EDITOR: a DUP tap when one half of the clip is empty and the other has notes / automation copies the filled
+// half into the empty one (one UNDO). Otherwise DUP works as usual (copy a step, paste it).
+function dupHalf() {
+  const tr = S.tracks[curTrack], cl = tr.clips[tr.active];
+  if (activeMode !== 2 || !page2 || (tr.loop >= 0 && loopSlots[tr.loop]) || !cl) return false;
+  const len = clipLen(cl), h = len / 2;
+  if (len < 2 || len % 2) return false;
+  const inA = x => x.s < h, inB = x => x.s >= h && x.s < len, all = [...cl.notes, ...(cl.auto || [])];
+  const a = all.some(inA), b = all.some(inB);
+  if (a === b) return false; // both empty or both filled
+  const from = a ? inA : inB, d = a ? h : -h;
+  commit();
+  cl.notes = cl.notes.concat(cl.notes.filter(from).map(n => ({ ...n, s: n.s + d })));
+  cl.auto = (cl.auto || []).concat((cl.auto || []).filter(from).map(x => ({ ...x, s: x.s + d })));
+  say(`Steps ${a ? 1 : h + 1}\u2013${a ? h : len} copied to steps ${a ? h + 1 : 1}\u2013${a ? len : h}`);
+  return true;
+}
 // a paste gesture (tap or swipe) is under way; when it ends the copy is used up and a latched DUP turns off
 let pasting = false;
 function pasteGestureEnd() {
@@ -2268,6 +2285,7 @@ function modifierKey(b, key, label) {
     if (rename) { rename = false; renameLater(b); return; }
     if (latch) {
       const quickTap = performance.now() - t0 < 300 && !used;
+      if (key === 'dup' && quickTap && !wasLatched && !clipboard && dupHalf()) { mods.dup = false; latched = false; b.setAttribute('aria-pressed', 'false'); render(); return; } // step editor: one half empty = fill it
       latched = quickTap ? !wasLatched : false;
       b.setAttribute('aria-pressed', String(latched));
       if (quickTap) say(latched ? `${label} on · tap ${label} again to turn it off` : `${label} off`);
