@@ -134,3 +134,6 @@ themes.md: new built-in theme *LP grid (default)* (`THEMES.lpgrid`, `DEFAULT_THE
 
 ## [2026-12-12] ingest | Save sounds into SND slots (v3.54)
 pages.md: on SND, SAVE, SAVE (or SAVE + tap the lit slot) saves the instrument's sound + the track's effects into its slot (★); picking restores them; CLEAR + tap = built-in. gestures.md: SAVE on SND. Stored in `lpgrid-sounds`.
+
+## [2026-12-16] ingest | Cmd+, opens settings (v3.55)
+gestures.md: Cmd+, / Ctrl+, toggles the settings side panel (in LP grid and from the keytones page).

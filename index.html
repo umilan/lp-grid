@@ -6398,7 +6398,12 @@ build();
   view.append(fr);
   const toLp = m => { try { fr.contentWindow.postMessage(m, '*'); } catch (_) {} };
   // Cmd+S / Ctrl+S here (keytones focused): LP grid saves its project instead of the browser saving the page
-  document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === 'KeyS') { e.preventDefault(); if (!e.repeat) toLp({ kt: 'save' }); } }, true);
+  // Cmd+, / Ctrl+, here: LP grid's settings side panel open / closed
+  document.addEventListener('keydown', e => {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+    if (e.code === 'KeyS') { e.preventDefault(); if (!e.repeat) toLp({ kt: 'save' }); }
+    else if (e.code === 'Comma') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) toLp({ kt: 'settings' }); }
+  }, true);
   // keytones' own errors go to LP grid's error log (Settings > Diagnostics); kept until LP grid is ready
   const errQ = [];
   const sendErr = (msg, stack) => { const m = { kt: 'err', msg: String(msg).slice(0, 300), stack: String(stack || '').slice(0, 400) }; if (lpReady) toLp(m); else errQ.push(m); };

@@ -162,6 +162,7 @@ window.addEventListener('message', e => {
     else if (d.kt === 'closeLpSettings') { ioKeepPanel = true; ioOpen(false); ioKeepPanel = false; } // keytones closed its sidebar
     else if (d.kt === 'err') logError(d.msg, d.stack, 'keytones'); // keytones' own errors land in the same log
     else if (d.kt === 'save') quickSave(false); // Cmd+S / Ctrl+S pressed in keytones
+    else if (d.kt === 'settings') toggleSettingsPanel(); // Cmd+, / Ctrl+, pressed in keytones
     else if (d.kt === 'play') { // keytones' keys (on screen / computer keyboard) play an LP grid track
       audio();
       const ti = d.track >= 1 && d.track <= 8 ? d.track - 1 : curTrack, k = `${ti}:${d.n}`;
@@ -190,6 +191,7 @@ function ioOpen(on) {
   if (!ioMoved) document.documentElement.classList.toggle('io-open', ioDlg.open);
 }
 $io('ioBtn').addEventListener('click', () => ioOpen(!ioDlg.open));
+const toggleSettingsPanel = () => $io('ioBtn').click(); // Cmd+, / Ctrl+, (here or in keytones)
 $io('ioBtn').setAttribute('aria-controls', 'ioDlg');
 ioDlg.addEventListener('close', () => { document.documentElement.classList.remove('io-open'); if (ioMoved && !ioKeepPanel) toHost({ lp: 'panel', on: false }); });
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && ioDlg.open) ioOpen(false); });

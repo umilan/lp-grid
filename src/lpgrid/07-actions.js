@@ -1167,6 +1167,8 @@ const inDialog = e => e.target instanceof HTMLInputElement || !!(e.target.closes
 // Cmd+S / Ctrl+S: save the project (like SAVE twice: in place, or a new slot for a new project), not the web page
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === 'KeyS') { e.preventDefault(); if (!e.repeat) quickSave(false); }
+  // Cmd+, / Ctrl+, : the settings side panel open / closed (like the gear)
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === 'Comma') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) toggleSettingsPanel(); }
 }, true);
 document.addEventListener('keydown', e => {
   if (settings || e.ctrlKey || e.metaKey || e.altKey) return;

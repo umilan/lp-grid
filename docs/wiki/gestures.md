@@ -2,7 +2,7 @@
 title: Gestures
 summary: Every tap / hold / double-tap / swipe, on screen, on the Launchpad and on the computer keyboard.
 sources: [src/lpgrid/06-ui-build.js, src/lpgrid/07-actions.js, src/lpgrid/07-pages.js, src/lpgrid/09-settings.js]
-updated: v3.54
+updated: v3.55
 ---
 
 # Gestures
@@ -46,6 +46,7 @@ Holds are 600 ms unless noted. Renaming by double-tap needs RENAME BTNS (grid se
 | Z / X | octave down / up |
 | 1–8 | select track; with TRACK PAGES like the track buttons: tap = next page (KEYS → CLIPS → SND → FX), hold = other subpage |
 | Cmd+S / Ctrl+S | save the project: in place, or into the first empty slot for a new one (`quickSave`); on the keytones page it is passed to LP grid (`kt: save`) |
+| Cmd+, / Ctrl+, | settings side panel open / closed, like the gear (`toggleSettingsPanel`); on the keytones page it is passed to LP grid (`kt: settings`) |
 | N , . / M | FX, SND, CLIPS, KEYS, MIX · B = MIDI |
 | ↑ / ↓ | previous / next section (MIDI, MIX, FX, SND, CLIPS, KEYS) |
 | ← / → | previous / next track |
