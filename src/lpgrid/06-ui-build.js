@@ -153,8 +153,9 @@ function stepDup(tr, s, info, z = 1) {
   pasting = true; fnKeys.DUP._markUsed?.(false);
   flashPasted(pads[info.r][info.c]);
 }
-// STEP EDITOR: a DUP tap when one half of the clip is empty and the other has notes / automation copies the filled
+// STEP EDITOR: DUP held 3 s (without tapping a pad) when one half of the clip is empty and the other has notes / automation copies the filled
 // half into the empty one (one UNDO). Otherwise DUP works as usual (copy a step, paste it).
+const DUP_HALF_MS = 3000;
 function dupHalf() {
   const tr = S.tracks[curTrack], cl = tr.clips[tr.active];
   if (activeMode !== 2 || !page2 || (tr.loop >= 0 && loopSlots[tr.loop]) || !cl) return false;
@@ -204,14 +205,15 @@ function modifierKey(b, key, label) {
     t0 = performance.now(); wasLatched = latched;
     mods[key] = true; used = false;
     b._markUsed = (done = true) => { used = true; if (latch && latched && !isDown && done) pendingUnlatch = unlatch; }; // done = false: copied, still waiting to paste
+    clearTimeout(b._halfT); // DUP held 3 s alone in the step editor: one half empty = fill it from the other
+    if (key === 'dup' && !wasLatched) b._halfT = setTimeout(() => { if (isDown && !used && !clipboard && dupHalf()) { used = true; mods.dup = false; render(); } }, DUP_HALF_MS);
     renderScreen();
   }, () => {
     if (!isDown) return;
-    isDown = false; b.classList.remove('down');
+    isDown = false; b.classList.remove('down'); clearTimeout(b._halfT);
     if (rename) { rename = false; renameLater(b); return; }
     if (latch) {
       const quickTap = performance.now() - t0 < 300 && !used;
-      if (key === 'dup' && quickTap && !wasLatched && !clipboard && dupHalf()) { mods.dup = false; latched = false; b.setAttribute('aria-pressed', 'false'); render(); return; } // step editor: one half empty = fill it
       latched = quickTap ? !wasLatched : false;
       b.setAttribute('aria-pressed', String(latched));
       if (quickTap) say(latched ? `${label} on · tap ${label} again to turn it off` : `${label} off`);

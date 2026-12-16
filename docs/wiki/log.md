@@ -143,3 +143,6 @@ gestures.md, pages.md: hold CLEAR + the first and last step pad (or one) for 3 s
 
 ## [2026-12-16] ingest | DUP fills the empty half of a clip (v3.57)
 gestures.md, pages.md: in the step editor a DUP tap copies the filled half of the clip into the empty half (`dupHalf`).
+
+## [2026-12-16] ingest | Fill the empty half: hold DUP 3 s (v3.58)
+gestures.md, pages.md: the half copy now needs DUP held 3 s (a tap switches DUP on as before).
