@@ -149,3 +149,6 @@ gestures.md, pages.md: the half copy now needs DUP held 3 s (a tap switches DUP 
 
 ## [2026-12-16] ingest | DUP flashes while counting to the half copy (v3.59)
 gestures.md: held DUP flashes during the 3 s count when a half copy is possible.
+
+## [2026-12-22] ingest | TRACK PAGES on by default (v3.60)
+settings.md: TRACK PAGES defaults to on, so tapping a track again climbs KEYS → CLIPS → SND → FX on a fresh browser / device too (an explicit off stays off).

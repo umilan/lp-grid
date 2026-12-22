@@ -509,7 +509,7 @@
 
 <script>
 /* ============================== DATA ============================== */
-const APP_VERSION = 'v3.59';
+const APP_VERSION = 'v3.60';
 // browser storage was named after the app's first name (groovebox-*): moved once to lpgrid-* (v3.08)
 try {
   [['groovebox-prefs', 'lpgrid-prefs'], ['groovebox-labels-v3', 'lpgrid-labels'], ['groovebox-template', 'lpgrid-template'],
@@ -1265,7 +1265,7 @@ PREFS[18] = { key: 'keepSnd', label: 'KEEP SND\nSETTINGS', name: 'Keep the SND s
  ['multif0', 'P4\nMULTI-F0', 'P4 Multi-F0 \u00b7 chords'], ['ensemble', 'P5\nENSEMBLE', 'P5 Ensemble \u00b7 chords, fewest wrong notes']]
   .forEach(([id, label, name], i) => { PREFS[40 + i] = { key: 'ktAlgo', value: id, label, name: `Detection \u00b7 ${name}` }; });
 PREFS[55] = { key: 'rename', label: 'RENAME\nBTNS', name: 'Rename edge buttons by double-tap' }; // bottom-right pad
-const prefs = { ktAlgo: 'off', flash: true, keyFlash: true, otherNotes: true, recWait: true, smoothLvl: 2, rename: false, clockOut: false, clockIn: false };
+const prefs = { ktAlgo: 'off', flash: true, keyFlash: true, otherNotes: true, recWait: true, smoothLvl: 2, rename: false, clockOut: false, clockIn: false, trackPages: true }; // TRACK PAGES on: tapping a track again climbs KEYS → CLIPS → SND → FX
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); } catch (e) {}
 /* ---------- saved-data upgrades ----------
    Settings saved by an older version are brought up to date once, in order (prefs.dataVer = steps done).
